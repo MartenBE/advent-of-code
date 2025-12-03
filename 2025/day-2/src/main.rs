@@ -1,6 +1,20 @@
 use std::fs;
 
-fn is_repeated_digit_sequence(number: u64) -> bool {
+fn is_multiple_repeated_digit_sequence(number: u64) -> bool {
+    let number_text: String = number.to_string();
+
+    for divisor in 2..=number_text.len() {
+        if number_text.len() % divisor == 0 {
+            let substr_len = number_text.len() / divisor;
+            for i in 0..substr_len {
+            }
+        }
+    }
+
+    return false;
+}
+
+fn is_twice_repeated_digit_sequence(number: u64) -> bool {
     let number_text: String = number.to_string();
     let mid_index: usize = number_text.len() / 2;
 
@@ -17,41 +31,65 @@ fn is_repeated_digit_sequence(number: u64) -> bool {
     return true;
 }
 
-fn calculate_sum(first_id: &str, last_id: &str) -> u64 {
+fn calculate_sum(first_id: &str, last_id: &str) -> (u64, u64) {
     let start: u64 = first_id.parse().unwrap();
     let end: u64 = last_id.parse().unwrap();
 
-    let mut sum: u64 = 0;
+    let mut sum_repeated_twice: u64 = 0;
+    let mut sum_repeated_multiple_times: u64 = 0;
     for i in start..=end {
-        if is_repeated_digit_sequence(i) {
-            sum += i;
+        if is_twice_repeated_digit_sequence(i) {
+            sum_repeated_twice += i;
+        }
+
+        if is_multiple_repeated_digit_sequence(i) {
+            sum_repeated_multiple_times += i;
         }
     }
 
-    return sum;
+    return (sum_repeated_twice, sum_repeated_multiple_times);
 }
 
-fn solve(filename: &str) -> u64 {
+fn solve(filename: &str) -> (u64, u64) {
     let contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = contents.trim_end();
 
-    let mut total_sum: u64 = 0;
+    let mut total_sum_repeated_twice: u64 = 0;
+    let mut total_sum_repeated_multiple_times: u64 = 0;
     for id_range in trimmed_contents.split(',') {
         let (first_id, last_id) = id_range.split_once('-').unwrap();
-        total_sum += calculate_sum(first_id, last_id);
+        let (sum_repeated_twice, sum_repeated_multiple_times) = calculate_sum(first_id, last_id);
+        total_sum_repeated_twice += sum_repeated_twice;
+        total_sum_repeated_multiple_times += sum_repeated_multiple_times;
     }
 
-    return total_sum;
+    return (total_sum_repeated_twice, total_sum_repeated_multiple_times);
 }
 
 fn main() {
-    let example_sum = solve("src/input-example.txt");
-    println!("Result example: {}", example_sum);
+    let (example_sum_repeated_twice, example_sum_repeated_multiple_times) =
+        solve("src/input-example.txt");
+    println!(
+        "Result twice repeated example: {}",
+        example_sum_repeated_twice
+    );
+    println!(
+        "Result multiple repeated example: {}",
+        example_sum_repeated_multiple_times
+    );
     println!();
 
-    let actual_sum = solve("src/input-actual.txt");
-    println!("Result actual: {}", actual_sum);
-    println!();
+    // let (actual_sum_repeated_twice, actual_sum_repeated_multiple_times) =
+    //     solve("src/input-actual.txt");
+    // println!(
+    //     "Result twice repeated example: {}",
+    //     actual_sum_repeated_twice
+    // );
+    // println!(
+    //     "Result multiple repeated example: {}",
+    //     actual_sum_repeated_multiple_times
+    // );
+    // println!();
 
     println!("Done");
 }
