@@ -4,26 +4,6 @@ pub struct Safe {
 }
 
 impl Safe {
-    // pub fn rotate(&mut self, direction: char, amount: i16) -> u16 {
-    //     // Count the number of times any click causes the dial to point at 0.
-    //     let mut amount_passed_zeroes: u16 = 0;
-    //
-    //     let step = match direction {
-    //         'L' => -1,
-    //         'R' =>  1,
-    //         _   => panic!("invalid direction"),
-    //     };
-    //
-    //     for i in 0..amount {
-    //         self.value = (self.value + step).rem_euclid(self.size);
-    //         if self.value == 0 {
-    //             amount_passed_zeroes += 1;
-    //         }
-    //     }
-    //
-    //     return amount_passed_zeroes;
-    // }
-
     pub fn rotate(&mut self, direction: char, amount: i16) -> u16 {
         // Handle multiple full rotations in a single turn (e.g. R1000).
         let mut amount_passed_zeroes: u16 = (amount / self.size).abs() as u16;
