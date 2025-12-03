@@ -19,15 +19,11 @@ fn solve(filename: &str, size: i16, start: i16) -> (u16, u16) {
 
             let current_amount_passed_zeroes = safe.rotate(direction, amount);
 
-            println!("The dial is rotated {} to point at {}.", line, safe.value);
-
             if safe.value == 0 {
-                println!("-> Dial is at zero");
                 amount_exact_zeroes += 1;
             }
 
             if current_amount_passed_zeroes > 0 {
-                println!("-> Passed zero {} times", current_amount_passed_zeroes);
                 amount_passed_zeroes += current_amount_passed_zeroes;
             }
         }
@@ -40,20 +36,12 @@ fn main() {
     let (mut amount_exact_zeroes, mut amount_passed_zeroes) = solve("src/input-example.txt", 100, 50);
     println!("Result amount exact zeroes example: {}", amount_exact_zeroes);
     println!("Result amount passed zeroes example: {}", amount_passed_zeroes);
-    println!(
-        "Result amount total zeroes example: {}",
-        (amount_exact_zeroes + amount_passed_zeroes)
-    );
 
     println!();
 
     (amount_exact_zeroes, amount_passed_zeroes) = solve("src/input-actual.txt", 100, 50);
     println!("Result amount exact zeroes actual: {}", amount_exact_zeroes);
     println!("Result amount passed zeroes actual: {}", amount_passed_zeroes);
-    println!(
-        "Result amount total zeroes actual: {}",
-        (amount_exact_zeroes + amount_passed_zeroes)
-    );
 
     println!();
     println!("Done");
