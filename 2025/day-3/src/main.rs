@@ -1,56 +1,45 @@
+use std::cmp;
 use std::fs;
 
-fn is_repeated_digit_sequence(number: u64) -> bool {
-    let number_text: String = number.to_string();
-    let mid_index: usize = number_text.len() / 2;
+fn find_max_joltage(battery_bank: &str) -> u32 {
+    let mut max_joltage = 0;
+    let chars: Vec<char> = battery_bank.chars().collect();
 
-    if number_text.len() % 2 != 0 {
-        return false;
-    }
-
-    for i in 0..mid_index {
-        if number_text.chars().nth(i) != number_text.chars().nth(i + mid_index) {
-            return false;
+    for i in 0..battery_bank.len() {
+        for j in (i + 1)..battery_bank.len() {
+            let joltage: u32 = format!("{}{}", chars[i], chars[j]).parse().unwrap();
+            max_joltage = cmp::max(max_joltage, joltage);
         }
     }
 
-    return true;
+    return max_joltage;
 }
 
-fn calculate_sum(first_id: &str, last_id: &str) -> u64 {
-    let start: u64 = first_id.parse().unwrap();
-    let end: u64 = last_id.parse().unwrap();
-
-    let mut sum: u64 = 0;
-    for i in start..=end {
-        if is_repeated_digit_sequence(i) {
-            sum += i;
-        }
-    }
-
-    return sum;
-}
-
-fn solve(filename: &str) -> u64 {
+fn solve(filename: &str) -> u32 {
     let contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = contents.trim_end();
 
-    let mut total_sum: u64 = 0;
-    for id_range in trimmed_contents.split(',') {
-        let (first_id, last_id) = id_range.split_once('-').unwrap();
-        total_sum += calculate_sum(first_id, last_id);
+    let mut total_max_joltage: u32 = 0;
+    for line in trimmed_contents.lines() {
+        total_max_joltage += find_max_joltage(line);
     }
 
-    return total_sum;
+    return total_max_joltage;
 }
 
 fn main() {
-    let example_sum = solve("src/input-example.txt");
-    println!("Result example: {}", example_sum);
+    let example_total_max_joltage = solve("src/input-example.txt");
+    println!(
+        "Result total max joltage example: {}",
+        example_total_max_joltage
+    );
     println!();
 
-    let actual_sum = solve("src/input-actual.txt");
-    println!("Result actual: {}", actual_sum);
+    let actual_total_max_joltage = solve("src/input-actual.txt");
+    println!(
+        "Result total max joltage actual: {}",
+        actual_total_max_joltage
+    );
     println!();
 
     println!("Done");
