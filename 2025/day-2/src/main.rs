@@ -1,12 +1,21 @@
+use divisors_fixed::Divisors;
 use std::fs;
 
 fn is_multiple_repeated_digit_sequence(number: u64) -> bool {
     let number_text: String = number.to_string();
+    let chars: Vec<char> = number_text.chars().collect();
+    let divisors = number_text.len().divisors_unordered();
 
-    for divisor in 2..=number_text.len() {
-        if number_text.len() % divisor == 0 {
-            let substr_len = number_text.len() / divisor;
-            for i in 0..substr_len {
+    for divisor in divisors {
+        // Divisor == 1 will always give true.
+        if divisor > 1 {
+            let chunk_size = number_text.len() / divisor;
+            let mut chunks_iter = chars.chunks(chunk_size);
+
+            if let Some(first_chunk) = chunks_iter.next() {
+                if chunks_iter.all(|chunk| chunk == first_chunk) {
+                    return true;
+                }
             }
         }
     }
@@ -79,17 +88,17 @@ fn main() {
     );
     println!();
 
-    // let (actual_sum_repeated_twice, actual_sum_repeated_multiple_times) =
-    //     solve("src/input-actual.txt");
-    // println!(
-    //     "Result twice repeated example: {}",
-    //     actual_sum_repeated_twice
-    // );
-    // println!(
-    //     "Result multiple repeated example: {}",
-    //     actual_sum_repeated_multiple_times
-    // );
-    // println!();
+    let (actual_sum_repeated_twice, actual_sum_repeated_multiple_times) =
+        solve("src/input-actual.txt");
+    println!(
+        "Result twice repeated example: {}",
+        actual_sum_repeated_twice
+    );
+    println!(
+        "Result multiple repeated example: {}",
+        actual_sum_repeated_multiple_times
+    );
+    println!();
 
     println!("Done");
 }
