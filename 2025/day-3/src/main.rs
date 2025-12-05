@@ -1,97 +1,106 @@
 use std::collections::HashMap;
 use std::fs;
 
-fn _find_max_joltage_n_batteries(
-    battery_bank: &str,
-    amount_on: usize,
-    memoization: &mut HashMap<(&str, usize), u64>
+fn _compute_max_number_with_n_digits<'a>(
+    digit_string: &'a str,
+    n: usize,
+    cache: &mut HashMap<(&'a str, usize), u64>,
 ) -> u64 {
-    if (amount_on == 0 || battery_bank.is_empty() || battery_bank.len() < amount_on) {
+    if n == 0 || digit_string.is_empty() || digit_string.len() < n {
         return 0;
     }
 
-    let key = (battery_bank, amount_on);
-    if let Some(&cached) = memoization.get(&key) {
-        return cached;
+    let cache_key = (digit_string, n);
+    if let Some(&cached_value) = cache.get(&cache_key) {
+        return cached_value;
     }
 
-    if amount_on == battery_bank.len() {
-        let joltage: u64 = battery_bank.parse().unwrap();
-        return joltage;
+    // We must take all remaining digits, so we can just parse them.
+    if n == digit_string.len() {
+        return digit_string.parse().unwrap();
     }
 
-    let (first, last) = battery_bank.split_at(1);
-    let current_digit: u64 = first.parse().unwrap();
-    let current_max_power = 10u64.pow((amount_on - 1) as u32);
+    let (first_digit_str, remaining_digits) = digit_string.split_at(1);
+    let first_digit: u64 = first_digit_str.parse().unwrap();
+    let positional_multiplier = 10u64.pow((n - 1) as u32);
 
-    let max_without_skip = (current_digit * current_max_power) + _find_max_joltage_n_batteries(last, amount_on - 1, memoization);
-    let max_with_skip = _find_max_joltage_n_batteries(last, amount_on, memoization);
+    // Option 1: take first digit.
+    let take_first = (first_digit * positional_multiplier)
+        + _compute_max_number_with_n_digits(remaining_digits, n - 1, cache);
 
-    let result = max_without_skip.max(max_with_skip);
-    memoization.insert(key, result);
+    // Option 2: skip first digit.
+    let skip_first = _compute_max_number_with_n_digits(remaining_digits, n, cache);
 
-    return result;
+    let best = take_first.max(skip_first);
+    cache.insert(cache_key, best);
+
+    best
 }
 
-fn find_max_joltage_n_batteries(battery_bank: &str, amount_on: usize) -> u64 {
-    let mut memoization: HashMap<(&str, usize), u64> = HashMap::new();
-    let max_joltage = _find_max_joltage_n_batteries(battery_bank, amount_on, &mut memoization);
-    return max_joltage;
+fn compute_max_number_with_n_digits(digit_string: &str, n: usize) -> u64 {
+    let mut cache: HashMap<(&str, usize), u64> = HashMap::new();
+    _compute_max_number_with_n_digits(digit_string, n, &mut cache)
 }
 
-fn find_max_joltage_2_batteries(battery_bank: &str) -> u32 {
-    let mut max_joltage = 0;
-    let chars: Vec<char> = battery_bank.chars().collect();
+fn compute_max_two_digit_number(digit_string: &str) -> u32 {
+    let mut best_value = 0;
+    let characters: Vec<char> = digit_string.chars().collect();
 
-    for i in 0..battery_bank.len() {
-        for j in (i + 1)..battery_bank.len() {
-            let joltage: u32 = format!("{}{}", chars[i], chars[j]).parse().unwrap();
-            max_joltage = max_joltage.max(joltage);
+    for i in 0..characters.len() {
+        for j in (i + 1)..characters.len() {
+            let num: u32 = format!("{}{}", characters[i], characters[j])
+                .parse()
+                .unwrap();
+            best_value = best_value.max(num);
         }
     }
 
-    return max_joltage;
+    best_value
 }
 
-fn solve(filename: &str) -> (u32, u64) {
-    let contents = fs::read_to_string(filename).expect("Can't read input file");
-    let trimmed_contents = contents.trim_end();
+fn solve(input_file_path: &str) -> (u32, u64) {
+    let raw_contents = fs::read_to_string(input_file_path).expect("Can't read input file");
+    let trimmed_contents = raw_contents.trim_end();
 
-    let mut total_max_joltage_2_batteries: u32 = 0;
-    let mut total_max_joltage_n_batteries: u64 = 0;
+    let mut total_two_digit_max: u32 = 0;
+    let mut total_n_digit_max: u64 = 0;
+
     for line in trimmed_contents.lines() {
-        total_max_joltage_2_batteries += find_max_joltage_2_batteries(line);
-        total_max_joltage_n_batteries += find_max_joltage_n_batteries(line, 12);
+        total_two_digit_max += compute_max_two_digit_number(line);
+        total_n_digit_max += compute_max_number_with_n_digits(line, 12);
     }
 
-    return (total_max_joltage_2_batteries, total_max_joltage_n_batteries);
+    (total_two_digit_max, total_n_digit_max)
 }
 
 fn main() {
-    let (example_total_max_joltage_2_batteries, example_total_max_joltage_n_batteries) = solve("src/input-example.txt");
+    let (example_two_digit_total, example_n_digit_total) = solve("src/input-example.txt");
     println!(
         "Result total max joltage 2 batteries example: {}",
-        example_total_max_joltage_2_batteries
+        example_two_digit_total
     );
     println!(
         "Result total max joltage n batteries example: {}",
-        example_total_max_joltage_n_batteries
+        example_n_digit_total
     );
-    assert_eq!(example_total_max_joltage_2_batteries, 357);
-    assert_eq!(example_total_max_joltage_n_batteries, 3121910778619);
+
+    assert_eq!(example_two_digit_total, 357);
+    assert_eq!(example_n_digit_total, 3121910778619);
     println!();
 
-    let (actual_total_max_joltage_2_batteries, actual_total_max_joltage_n_batteries) = solve("src/input-actual.txt");
+    let (actual_two_digit_total, actual_n_digit_total) = solve("src/input-actual.txt");
+
     println!(
         "Result total max joltage 2 batteries actual: {}",
-        actual_total_max_joltage_2_batteries
+        actual_two_digit_total
     );
     println!(
         "Result total max joltage n batteries actual: {}",
-        actual_total_max_joltage_n_batteries
+        actual_n_digit_total
     );
-    assert_eq!(actual_total_max_joltage_2_batteries, 17694);
-    assert_eq!(actual_total_max_joltage_n_batteries, 175659236361660);
+
+    assert_eq!(actual_two_digit_total, 17694);
+    assert_eq!(actual_n_digit_total, 175659236361660);
     println!();
 
     println!("Done");

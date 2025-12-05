@@ -24,7 +24,7 @@ impl Safe {
         }
 
         self.value = new_number.rem_euclid(self.size);
-        return amount_passed_zeroes;
+        amount_passed_zeroes
     }
 }
 

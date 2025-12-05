@@ -29,19 +29,23 @@ fn solve(filename: &str, size: i16, start: i16) -> (u16, u16) {
         }
     }
 
-    return (amount_exact_zeroes, amount_passed_zeroes);
+    (amount_exact_zeroes, amount_passed_zeroes)
 }
 
 fn main() {
     let (mut amount_exact_zeroes, mut amount_passed_zeroes) = solve("src/input-example.txt", 100, 50);
     println!("Result amount exact zeroes example: {}", amount_exact_zeroes);
     println!("Result amount passed zeroes example: {}", amount_passed_zeroes);
+    assert_eq!(amount_exact_zeroes, 3);
+    assert_eq!(amount_passed_zeroes, 6);
 
     println!();
 
     (amount_exact_zeroes, amount_passed_zeroes) = solve("src/input-actual.txt", 100, 50);
     println!("Result amount exact zeroes actual: {}", amount_exact_zeroes);
     println!("Result amount passed zeroes actual: {}", amount_passed_zeroes);
+    assert_eq!(amount_exact_zeroes, 1141);
+    assert_eq!(amount_passed_zeroes, 6634);
 
     println!();
     println!("Done");
