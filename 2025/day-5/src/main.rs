@@ -12,6 +12,37 @@ fn count_fresh_ids(ranges: &[(u64, u64)], ids: &[u64]) -> u64 {
     count
 }
 
+fn merge_intervals(ranges: &[(u64, u64)]) -> Vec<(u64, u64)> {
+    let mut sorted_ranges = ranges.to_vec();
+    sorted_ranges.sort_by_key(|&(start, _)| start);
+
+    let mut merged_intervals: Vec<(u64, u64)> = Vec::new();
+    for (start, end) in sorted_ranges.iter() {
+        if let Some((_, previous_end)) = merged_intervals.last_mut() {
+            if *previous_end >= *start {
+                *previous_end = (*previous_end).max(*end);
+            } else {
+                merged_intervals.push((*start, *end));
+            }
+        } else {
+            merged_intervals.push((*start, *end));
+        }
+    }
+
+    merged_intervals
+}
+
+fn max_count_fresh_ids(ranges: &[(u64, u64)]) -> u64 {
+    let merged_intervals = merge_intervals(ranges);
+
+    let mut max_count = 0;
+    for (start, end) in merged_intervals {
+        max_count += (end - start) + 1;
+    }
+
+    max_count
+}
+
 fn solve(filename: &str) -> (u64, u64) {
     let raw_contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = raw_contents.trim_end();
@@ -34,8 +65,9 @@ fn solve(filename: &str) -> (u64, u64) {
     }
 
     let count = count_fresh_ids(&ranges, &ids);
+    let max_count = max_count_fresh_ids(&ranges);
 
-    (count, 0)
+    (count, max_count)
 }
 
 fn main() {
@@ -46,11 +78,11 @@ fn main() {
         example_accessible_rolls_total
     );
     assert_eq!(example_accessible_rolls_total, 3);
-    // println!(
-    //     "Result total removed paper rolls example: {}",
-    //     example_removed_rolls_total
-    // );
-    // assert_eq!(example_removed_rolls_total, 43);
+    println!(
+        "Result total removed paper rolls example: {}",
+        example_removed_rolls_total
+    );
+    assert_eq!(example_removed_rolls_total, 14);
     println!();
 
     let (actual_accessible_rolls_total, actual_removed_rolls_total) = solve("src/input-actual.txt");
@@ -59,12 +91,12 @@ fn main() {
         actual_accessible_rolls_total
     );
     assert_eq!(actual_accessible_rolls_total, 638);
-    // println!(
-    //     "Result total removed paper rolls actual: {}",
-    //     actual_removed_rolls_total
-    // );
-    // assert_eq!(actual_removed_rolls_total, 9038);
-    // println!();
+    println!(
+        "Result total removed paper rolls actual: {}",
+        actual_removed_rolls_total
+    );
+    assert_eq!(actual_removed_rolls_total, 352946349407338);
+    println!();
 
     println!("Done");
 }
