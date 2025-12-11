@@ -60,7 +60,7 @@ fn solve2(filename: &str) -> u64 {
     for c in (0..amount_columns).rev() {
         if let Some((operator, number_chars)) = chars[c].split_last() {
             let number_str: String = number_chars
-                .into_iter()
+                .iter()
                 .filter(|x| !x.is_whitespace())
                 .collect();
             if !number_str.is_empty() {
@@ -71,12 +71,12 @@ fn solve2(filename: &str) -> u64 {
                     '+' => {
                         let total: u64 = numbers_to_process.iter().sum();
                         grand_total += total;
-                        numbers_to_process = Vec::new();
+                        numbers_to_process.clear();
                     }
                     '*' => {
                         let total: u64 = numbers_to_process.iter().product();
                         grand_total += total;
-                        numbers_to_process = Vec::new();
+                        numbers_to_process.clear();
                     }
                     ' ' => {}
                     _ => panic!("Unknown operator {operator}"),
