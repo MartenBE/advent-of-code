@@ -19,27 +19,17 @@ use std::{collections::HashMap, fs};
 // 14 |^|^|^|^|^|||^|
 // 15 |.|.|.|.|.|||.|
 
-fn _print_map(map: &Vec<Vec<char>>) {
-    for row in map {
-        for cell in row {
-            print!("{}", cell);
-        }
-        println!();
-    }
-}
-
 fn count_splits(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
     let mut amount_splits = 0;
 
     for r in 1..amount_rows {
         for c in 0..amount_columns {
-            if map[r - 1][c] == 'S' {
+            let above = map[r - 1][c];
+            let current = map[r][c];
+
+            if above == 'S' || (current == '.' && above == '|') {
                 map[r][c] = '|';
-            } else if map[r][c] == '|' {
-                map[r][c] = '|';
-            } else if map[r][c] == '.' && map[r - 1][c] == '|' {
-                map[r][c] = '|';
-            } else if map[r][c] == '^' && map[r - 1][c] == '|' {
+            } else if current == '^' && above == '|' {
                 map[r][c - 1] = '|';
                 map[r][c + 1] = '|';
                 amount_splits += 1;
