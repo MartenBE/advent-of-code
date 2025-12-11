@@ -1,6 +1,25 @@
 use std::fs;
 
-fn print_map(map: &Vec<Vec<char>>) {
+//              11111
+// r/c012345678901234
+// 0  .......S.......
+// 1  .......|.......
+// 2  ......|^|......
+// 3  ......|.|......
+// 4  .....|^|^|.....
+// 5  .....|.|.|.....
+// 6  ....|^|^|^|....
+// 7  ....|.|.|.|....
+// 8  ...|^|^|||^|...
+// 9  ...|.|.|||.|...
+// 10 ..|^|^|||^|^|..
+// 11 ..|.|.|||.|.|..
+// 12 .|^|||^||.||^|.
+// 13 .|.|||.||.||.|.
+// 14 |^|^|^|^|^|||^|
+// 15 |.|.|.|.|.|||.|
+
+fn _print_map(map: &Vec<Vec<char>>) {
     for row in map {
         for cell in row {
             print!("{}", cell);
@@ -31,7 +50,36 @@ fn count_splits(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: us
     amount_splits
 }
 
-fn solve(filename: &str) -> u64 {
+fn count_paths(
+    map: &Vec<Vec<char>>,
+    amount_rows: usize,
+    mut r: usize,
+    c: usize,
+    amount_paths: &mut u64,
+) -> () {
+    assert_eq!(map[r][c], '|');
+
+    while r < amount_rows && map[r][c] == '|' {
+        r += 1;
+    }
+
+    if r >= amount_rows {
+        *amount_paths += 1;
+        dbg!(r, c, amount_paths);
+        return;
+    }
+
+    assert_eq!(map[r][c], '^');
+
+    let left_count = count_paths(map, amount_rows, r, c - 1, amount_paths);
+    let right_count = count_paths(map, amount_rows, r, c + 1, amount_paths);
+
+    let max_count = left_count.max(right_count);
+
+    max_count
+}
+
+fn solve(filename: &str) -> (u64, u64) {
     let raw_contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = raw_contents.trim_end();
 
@@ -50,31 +98,41 @@ fn solve(filename: &str) -> u64 {
         }
     }
 
-    count_splits(&mut map, amount_rows, amount_columns)
+    let amount_splits = count_splits(&mut map, amount_rows, amount_columns);
+
+    let r_start = 0;
+    let c_start = amount_columns / 2;
+    assert_eq!(map[r_start][c_start], 'S');
+    let r_first_beam = r_start + 1;
+    let c_first_beam = c_start;
+    assert_eq!(map[r_first_beam][c_first_beam], '|');
+
+    let mut amount_paths = 0;
+    count_paths(
+        &map,
+        amount_rows,
+        r_first_beam,
+        c_first_beam,
+        &mut amount_paths,
+    );
+
+    (amount_splits, amount_paths)
 }
 
 fn main() {
-    let example_amount_splits = solve("src/input-example.txt");
+    let (example_amount_splits, example_amount_paths) = solve("src/input-example.txt");
     println!("Result amount splits example: {}", example_amount_splits);
     assert_eq!(example_amount_splits, 21);
-    // let example_corrected_grand_total = solve2("src/input-example.txt");
-    // println!(
-    //     "Result corrected grand total example: {}",
-    //     example_corrected_grand_total
-    // );
-    // assert_eq!(example_corrected_grand_total, 3263827);
+    println!("Result amount paths example: {}", example_amount_paths);
+    assert_eq!(example_amount_paths, 40);
     println!();
 
-    let actual_amount_splits = solve("src/input-actual.txt");
+    let (actual_amount_splits, actual_amount_paths) = solve("src/input-actual.txt");
     println!("Result amount splits actual: {}", actual_amount_splits);
     assert_eq!(actual_amount_splits, 1550);
-    // let actual_corrected_grand_total = solve2("src/input-actual.txt");
-    // println!(
-    //     "Result correct grand total actual: {}",
-    //     actual_corrected_grand_total
-    // );
-    // assert_eq!(actual_corrected_grand_total, 9876636978528);
-    // println!();
+    println!("Result amount paths actual: {}", actual_amount_paths);
+    // assert_eq!(actual_amount_paths, 9876636978528);
+    println!();
 
     println!("Done");
 }
