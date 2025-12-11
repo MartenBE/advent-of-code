@@ -1,4 +1,4 @@
-use std::fs;
+use std::{collections::HashMap, fs};
 
 //              11111
 // r/c012345678901234
@@ -50,33 +50,29 @@ fn count_splits(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: us
     amount_splits
 }
 
-fn count_paths(
-    map: &Vec<Vec<char>>,
-    amount_rows: usize,
-    mut r: usize,
-    c: usize,
-    amount_paths: &mut u64,
-) -> () {
-    assert_eq!(map[r][c], '|');
-
-    while r < amount_rows && map[r][c] == '|' {
-        r += 1;
+fn count_paths(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
+    let mut counts: HashMap<(usize, usize), u64> = HashMap::new();
+    for c in 0..amount_columns {
+        if map[amount_rows - 1][c] == '|' {
+            counts.insert((amount_rows - 1, c), 1);
+        }
     }
 
-    if r >= amount_rows {
-        *amount_paths += 1;
-        dbg!(r, c, amount_paths);
-        return;
+    for r in (0..amount_rows - 1).rev() {
+        for c in 0..amount_columns {
+            if map[r + 1][c] == '|' {
+                counts.insert((r, c), *(counts.get(&(r + 1, c)).unwrap()));
+            } else if map[r + 1][c] == '^' {
+                counts.insert(
+                    (r, c),
+                    *(counts.get(&(r + 1, c - 1)).unwrap())
+                        + *(counts.get(&(r + 1, c + 1)).unwrap()),
+                );
+            }
+        }
     }
 
-    assert_eq!(map[r][c], '^');
-
-    let left_count = count_paths(map, amount_rows, r, c - 1, amount_paths);
-    let right_count = count_paths(map, amount_rows, r, c + 1, amount_paths);
-
-    let max_count = left_count.max(right_count);
-
-    max_count
+    *counts.get(&(0, amount_columns / 2)).unwrap()
 }
 
 fn solve(filename: &str) -> (u64, u64) {
@@ -99,22 +95,7 @@ fn solve(filename: &str) -> (u64, u64) {
     }
 
     let amount_splits = count_splits(&mut map, amount_rows, amount_columns);
-
-    let r_start = 0;
-    let c_start = amount_columns / 2;
-    assert_eq!(map[r_start][c_start], 'S');
-    let r_first_beam = r_start + 1;
-    let c_first_beam = c_start;
-    assert_eq!(map[r_first_beam][c_first_beam], '|');
-
-    let mut amount_paths = 0;
-    count_paths(
-        &map,
-        amount_rows,
-        r_first_beam,
-        c_first_beam,
-        &mut amount_paths,
-    );
+    let amount_paths = count_paths(&mut map, amount_rows, amount_columns);
 
     (amount_splits, amount_paths)
 }
@@ -131,7 +112,7 @@ fn main() {
     println!("Result amount splits actual: {}", actual_amount_splits);
     assert_eq!(actual_amount_splits, 1550);
     println!("Result amount paths actual: {}", actual_amount_paths);
-    // assert_eq!(actual_amount_paths, 9876636978528);
+    assert_eq!(actual_amount_paths, 9897897326778);
     println!();
 
     println!("Done");
