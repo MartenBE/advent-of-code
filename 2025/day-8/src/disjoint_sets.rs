@@ -73,6 +73,20 @@ impl DisjointSets {
         }
         result
     }
+
+    pub fn is_all_same_set(&mut self) -> bool {
+        if self.parents.len() <= 1 {
+            return true;
+        }
+
+        let first_root = self.find_set(0);
+        for index in 1..self.parents.len() {
+            if self.find_set(index) != first_root {
+                return false;
+            }
+        }
+        true
+    }
 }
 
 #[cfg(test)]
