@@ -1,9 +1,11 @@
 use std::cmp::Ordering;
+use std::cmp::Reverse;
 use std::collections::BinaryHeap;
-use std::fmt;
 use std::fs;
 
 mod disjoint_sets;
+
+use disjoint_sets::DisjointSets;
 
 #[derive(Hash)]
 pub struct JunctionBox {
@@ -32,56 +34,64 @@ impl Eq for JunctionBox {}
 
 ////////////////////////////////////////////////////////////////////////////////
 
-pub struct PossibleConnection<'a> {
-    pub j1: &'a JunctionBox,
-    pub j2: &'a JunctionBox,
+#[derive(Clone)]
+pub struct PossibleConnection {
+    pub index1: usize,
+    pub index2: usize,
+    pub distance: f64,
 }
 
-impl<'a> PossibleConnection<'a> {
-    pub fn length(&self) -> f64 {
-        self.j1.distance_to(self.j2)
-    }
-}
-
-impl<'a> PartialEq for PossibleConnection<'a> {
+impl PartialEq for PossibleConnection {
     fn eq(&self, other: &Self) -> bool {
-        self.j1 == other.j1 && self.j2 == other.j2
+        self.index1 == other.index1
+            && self.index2 == other.index2
+            && self.distance == other.distance
     }
 }
 
-impl<'a> Eq for PossibleConnection<'a> {}
+impl Eq for PossibleConnection {}
 
-impl<'a> PartialOrd for PossibleConnection<'a> {
+impl PartialOrd for PossibleConnection {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        self.length().partial_cmp(&other.length())
+        self.distance.partial_cmp(&other.distance)
     }
 }
 
-impl Ord for PossibleConnection<'_> {
+impl Ord for PossibleConnection {
     fn cmp(&self, other: &Self) -> Ordering {
         self.partial_cmp(other).unwrap()
     }
 }
 
-impl<'a> fmt::Display for PossibleConnection<'a> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "Connection from ({}, {}, {}) to ({}, {}, {}) with length {:.2}",
-            self.j1.x,
-            self.j1.y,
-            self.j1.z,
-            self.j2.x,
-            self.j2.y,
-            self.j2.z,
-            self.length()
-        )
-    }
-}
-
 ////////////////////////////////////////////////////////////////////////////////
 
-fn solve(filename: &str) -> (u64, u64) {
+fn first_size_estimate(
+    boxes: &Vec<JunctionBox>,
+    mut sorted_connections: BinaryHeap<Reverse<PossibleConnection>>,
+    amount_pairs: usize,
+) -> u64 {
+    let mut disjoint_sets = DisjointSets::new();
+    for _ in 0..boxes.len() {
+        disjoint_sets.make_set();
+    }
+
+    for _ in 0..amount_pairs {
+        let Reverse(conn) = sorted_connections.pop().unwrap();
+        disjoint_sets.make_union(conn.index1, conn.index2);
+    }
+
+    let mut sets = disjoint_sets.get_sets();
+    sets.sort_by_key(|s| Reverse(s.len()));
+
+    let mut estimate: u64 = 1;
+    for i in 0..3 {
+        estimate *= sets[i].len() as u64;
+    }
+
+    estimate
+}
+
+fn solve(filename: &str, amount_pairs: usize) -> (u64, u64) {
     let raw_contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = raw_contents.trim_end();
 
@@ -96,33 +106,35 @@ fn solve(filename: &str) -> (u64, u64) {
         });
     }
 
-    let mut sorted_connections: BinaryHeap<PossibleConnection> = BinaryHeap::new();
+    let mut sorted_connections: BinaryHeap<Reverse<PossibleConnection>> = BinaryHeap::new();
     for i in 0..boxes.len() {
         for j in (i + 1)..boxes.len() {
             let pc = PossibleConnection {
-                j1: &boxes[i],
-                j2: &boxes[j],
+                index1: i,
+                index2: j,
+                distance: boxes[i].distance_to(&boxes[j]),
             };
-            sorted_connections.push(pc);
+            sorted_connections.push(Reverse(pc));
         }
     }
 
-    (0, 0)
+    let first_estimate = first_size_estimate(&boxes, sorted_connections.clone(), amount_pairs);
+    (first_estimate, 0)
 }
 
 fn main() {
-    let (example_amount_splits, example_amount_paths) = solve("src/input-example.txt");
-    println!("Result amount splits example: {}", example_amount_splits);
-    assert_eq!(example_amount_splits, 21);
-    println!("Result amount paths example: {}", example_amount_paths);
-    assert_eq!(example_amount_paths, 40);
+    let (example_first_estimate, _) = solve("src/input-example.txt", 10);
+    println!("Result first estimate example: {}", example_first_estimate);
+    assert_eq!(example_first_estimate, 40);
+    // println!("Result amount paths example: {}", example_amount_paths);
+    // assert_eq!(example_amount_paths, 40);
     println!();
 
-    let (actual_amount_splits, actual_amount_paths) = solve("src/input-actual.txt");
-    println!("Result amount splits actual: {}", actual_amount_splits);
-    assert_eq!(actual_amount_splits, 1550);
-    println!("Result amount paths actual: {}", actual_amount_paths);
-    assert_eq!(actual_amount_paths, 9897897326778);
+    let (actual_first_estimate, _) = solve("src/input-actual.txt", 1000);
+    println!("Result first estimate actual: {}", actual_first_estimate);
+    assert_eq!(actual_first_estimate, 50760);
+    // println!("Result amount paths actual: {}", actual_amount_paths);
+    // assert_eq!(actual_amount_paths, 9897897326778);
     println!();
 
     println!("Done");

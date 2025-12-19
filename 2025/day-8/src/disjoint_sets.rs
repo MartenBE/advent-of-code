@@ -1,5 +1,7 @@
+use std::collections::{HashMap, HashSet};
+
 // https://en.wikipedia.org/wiki/Disjoint-set_data_structure
-struct DisjointSets {
+pub struct DisjointSets {
     parents: Vec<usize>,
     ranks: Vec<usize>,
 }
@@ -48,6 +50,28 @@ impl DisjointSets {
                 self.ranks[root2_index] = rank2 + 1;
             }
         }
+    }
+
+    pub fn get_sets(&mut self) -> Vec<HashSet<usize>> {
+        let mut sets_map: HashMap<usize, HashSet<usize>> = HashMap::new();
+
+        for index in 0..self.parents.len() {
+            let root_index = self.find_set(index);
+
+            if !sets_map.contains_key(&root_index) {
+                let mut set = HashSet::new();
+                set.insert(root_index);
+                sets_map.insert(root_index, set);
+            }
+
+            sets_map.get_mut(&root_index).unwrap().insert(index);
+        }
+
+        let mut result: Vec<HashSet<usize>> = Vec::new();
+        for (_, set) in sets_map.into_iter() {
+            result.push(set);
+        }
+        result
     }
 }
 
