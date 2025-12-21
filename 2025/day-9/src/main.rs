@@ -1,14 +1,20 @@
 use std::fs;
 
-fn largest_area(points: &[(u64, u64)]) -> u64 {
+#[derive(PartialEq, Eq)]
+struct Point {
+    row: u64,
+    column: u64,
+}
+
+fn largest_area(points: &[Point]) -> u64 {
     let mut largest_area: u64 = 0;
 
     for p1 in points {
         for p2 in points {
             if p1 != p2 {
-                let dx = p1.0.abs_diff(p2.0) + 1;
-                let dy = p1.1.abs_diff(p2.1) + 1;
-                let area = dx * dy;
+                let amount_rows = p1.row.abs_diff(p2.row) + 1;
+                let amount_columns = p1.column.abs_diff(p2.column) + 1;
+                let area = amount_rows * amount_columns;
 
                 largest_area = largest_area.max(area);
             }
@@ -18,16 +24,42 @@ fn largest_area(points: &[(u64, u64)]) -> u64 {
     largest_area
 }
 
+// fn distance2(p1: Point, p2: Point) -> u64 {
+//     let dx = p1.0.abs_diff(p2.0);
+//     let dy = p1.1.abs_diff(p2.1);
+//
+//     dx*dx + dy*dy
+// }
+
+// fn largest_red_green_area(points: &[Point]) -> u64 {
+//     let mut largest_area = 0;
+//
+//     let edges: Vec[]
+//     for p1 in points {
+//         for p2 in points {
+//             if p1 != p2 {
+//                 let dx = p1.0.abs_diff(p2.0) + 1;
+//                 let dy = p1.1.abs_diff(p2.1) + 1;
+//                 let area = dx * dy;
+//
+//                 largest_area = largest_area.max(area);
+//             }
+//         }
+//     }
+//
+//     largest_area
+// }
+
 fn solve(filename: &str) -> (u64, u64) {
     let raw_contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = raw_contents.trim_end();
 
-    let mut points: Vec<(u64, u64)> = Vec::new();
+    let mut points: Vec<Point> = Vec::new();
     for line in trimmed_contents.lines() {
         let (prefix, suffix) = line.split_once(',').unwrap();
-        let x: u64 = prefix.parse().unwrap();
-        let y: u64 = suffix.parse().unwrap();
-        points.push((x, y));
+        let row: u64 = prefix.parse().unwrap();
+        let column: u64 = suffix.parse().unwrap();
+        points.push(Point { row, column });
     }
 
     let largest_area = largest_area(&points);
