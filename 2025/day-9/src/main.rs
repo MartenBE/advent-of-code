@@ -1,10 +1,6 @@
 use std::fs;
 
-use geo::algorithm::line_measures::Euclidean;
-use geo::{
-    Area, Contains, Coord, EuclideanLength, Intersects, Length, Line, LineString, Polygon, Rect,
-    coord,
-};
+use geo::{Contains, Coord, LineString, Polygon, Rect, coord};
 
 // https://mathematicsart.com/solved-exercises/solution-intersection-of-two-line-segments/
 // https://www.youtube.com/watch?v=bvlIYX9cgls
