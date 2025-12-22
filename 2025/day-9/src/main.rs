@@ -1,88 +1,98 @@
 use std::fs;
 
-#[derive(PartialEq, Eq)]
-struct Point {
-    row: u64,
-    column: u64,
+use geo::algorithm::line_measures::Euclidean;
+use geo::{
+    Area, Contains, Coord, EuclideanLength, Intersects, Length, Line, LineString, Polygon, Rect,
+    coord,
+};
+
+// https://mathematicsart.com/solved-exercises/solution-intersection-of-two-line-segments/
+// https://www.youtube.com/watch?v=bvlIYX9cgls
+// https://www.geeksforgeeks.org/dsa/check-if-two-given-line-segments-intersect/
+// https://www.dinocajic.com/clockwise-and-counterclockwise-line-segment-intersection/
+// TODO: Coordinate compression.
+// TODO: Faster algorithms, the current approach is too slow.
+
+fn max_area(points: &[Coord]) -> f64 {
+    let mut max_area: f64 = 0.0;
+
+    for i in 0..points.len() {
+        for j in (i + 1)..points.len() {
+            let p1 = points[i];
+            let p2 = points[j];
+            let dx = (p2.x - p1.x).abs() + 1.0;
+            let dy = (p2.y - p1.y).abs() + 1.0;
+            let area = dx * dy;
+            max_area = max_area.max(area);
+        }
+    }
+
+    max_area
 }
 
-fn largest_area(points: &[Point]) -> u64 {
-    let mut largest_area: u64 = 0;
+fn max_redgreen_area(points: &[Coord]) -> f64 {
+    let mut max_area: f64 = 0.0;
 
-    for p1 in points {
-        for p2 in points {
-            if p1 != p2 {
-                let amount_rows = p1.row.abs_diff(p2.row) + 1;
-                let amount_columns = p1.column.abs_diff(p2.column) + 1;
-                let area = amount_rows * amount_columns;
+    let polygon = Polygon::new(LineString::from(points.to_vec()), vec![]);
 
-                largest_area = largest_area.max(area);
+    for i in 0..points.len() {
+        for j in (i + 1)..points.len() {
+            let dx = (points[j].x - points[i].x).abs() + 1.0;
+            let dy = (points[j].y - points[i].y).abs() + 1.0;
+            let area = dx * dy;
+
+            if area > max_area {
+                let rect = Rect::new(points[i], points[j]);
+                if polygon.contains(&rect) {
+                    max_area = area;
+                }
             }
         }
     }
 
-    largest_area
+    max_area
 }
-
-// fn distance2(p1: Point, p2: Point) -> u64 {
-//     let dx = p1.0.abs_diff(p2.0);
-//     let dy = p1.1.abs_diff(p2.1);
-//
-//     dx*dx + dy*dy
-// }
-
-// fn largest_red_green_area(points: &[Point]) -> u64 {
-//     let mut largest_area = 0;
-//
-//     let edges: Vec[]
-//     for p1 in points {
-//         for p2 in points {
-//             if p1 != p2 {
-//                 let dx = p1.0.abs_diff(p2.0) + 1;
-//                 let dy = p1.1.abs_diff(p2.1) + 1;
-//                 let area = dx * dy;
-//
-//                 largest_area = largest_area.max(area);
-//             }
-//         }
-//     }
-//
-//     largest_area
-// }
 
 fn solve(filename: &str) -> (u64, u64) {
     let raw_contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = raw_contents.trim_end();
 
-    let mut points: Vec<Point> = Vec::new();
+    let mut points: Vec<Coord> = Vec::new();
     for line in trimmed_contents.lines() {
         let (prefix, suffix) = line.split_once(',').unwrap();
-        let row: u64 = prefix.parse().unwrap();
-        let column: u64 = suffix.parse().unwrap();
-        points.push(Point { row, column });
+        let column: f64 = prefix.parse().unwrap();
+        let row: f64 = suffix.parse().unwrap();
+        points.push(coord! {
+            x: column,
+            y: row,
+        });
     }
 
-    let largest_area = largest_area(&points);
+    let max_area = max_area(&points) as u64;
+    let max_redgreen_area = max_redgreen_area(&points) as u64;
 
-    (largest_area, 0)
+    (max_area, max_redgreen_area)
 }
 
 fn main() {
-    let (example_largest_area, example_length_estimate) = solve("src/input-example.txt");
-    println!("Result largest area example: {}", example_largest_area);
-    assert_eq!(example_largest_area, 50);
-    // println!(
-    //     "Result length estimate example: {}",
-    //     example_length_estimate
-    // );
-    // assert_eq!(example_length_estimate, 25272);
+    let (example_max_area, example_max_redgreen_area) = solve("src/input-example.txt");
+    println!("Result max area example: {}", example_max_area);
+    assert_eq!(example_max_area, 50);
+    println!(
+        "Result max redgreen area example: {}",
+        example_max_redgreen_area
+    );
+    assert_eq!(example_max_redgreen_area, 24);
     println!();
 
-    let (actual_largest_area, actual_length_estimate) = solve("src/input-actual.txt");
-    println!("Result largest area actual: {}", actual_largest_area);
-    assert_eq!(actual_largest_area, 4760959496);
-    // println!("Result length estimate actual: {}", actual_length_estimate);
-    // assert_eq!(actual_length_estimate, 3206508875);
+    let (actual_max_area, actual_max_redgreen_area) = solve("src/input-actual.txt");
+    println!("Result max area actual: {}", actual_max_area);
+    assert_eq!(actual_max_area, 4760959496);
+    println!(
+        "Result max redgreen area actual: {}",
+        actual_max_redgreen_area
+    );
+    assert_eq!(actual_max_redgreen_area, 1343576598);
     println!();
 
     println!("Done");
