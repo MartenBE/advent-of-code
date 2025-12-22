@@ -10,24 +10,18 @@ fn solve(filename: &str) -> (u64, u64) {
 }
 
 fn main() {
-    let (example_max_area, example_max_redgreen_area) = solve("src/input-example.txt");
-    println!("Result max area example: {}", example_max_area);
-    assert_eq!(example_max_area, 50);
-    println!(
-        "Result max redgreen area example: {}",
-        example_max_redgreen_area
-    );
-    assert_eq!(example_max_redgreen_area, 24);
+    let (example_1, example_2) = solve("src/input-example.txt");
+    println!("Result 1 example: {}", example_1);
+    // assert_eq!(example_1, 0);
+    println!("Result 2 example: {}", example_2);
+    // assert_eq!(example_2, 0);
     println!();
 
-    let (actual_max_area, actual_max_redgreen_area) = solve("src/input-actual.txt");
-    println!("Result max area actual: {}", actual_max_area);
-    assert_eq!(actual_max_area, 4760959496);
-    println!(
-        "Result max redgreen area actual: {}",
-        actual_max_redgreen_area
-    );
-    assert_eq!(actual_max_redgreen_area, 1343576598);
+    let (actual_1, actual_2) = solve("src/input-actual.txt");
+    println!("Result 1 actual: {}", actual_1);
+    // assert_eq!(actual_1, 0);
+    println!("Result 2 actual: {}", actual_2);
+    // assert_eq!(actual_2, 0);
     println!();
 
     println!("Done");
