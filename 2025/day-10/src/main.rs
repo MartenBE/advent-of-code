@@ -1,5 +1,7 @@
 use good_lp::Expression;
 use good_lp::ProblemVariables;
+use good_lp::Solution;
+use good_lp::SolverModel;
 use good_lp::Variable;
 use good_lp::solvers::scip::scip;
 use good_lp::variable;
@@ -49,7 +51,7 @@ fn parse_joltage(input: &str) -> Vec<u64> {
 }
 
 // A^B^A == (A^A)^B == B, so every button has to be pressed only once.
-fn min_buttons_lights(lights: u64, buttons: &Vec<Vec<u64>>) -> u64 {
+fn min_buttons_lights(lights: u64, buttons: &[Vec<u64>]) -> u64 {
     if lights == 0 {
         return 0;
     }
@@ -81,21 +83,55 @@ fn min_buttons_lights(lights: u64, buttons: &Vec<Vec<u64>>) -> u64 {
     panic!("No result found");
 }
 
-fn min_buttons_joltage(buttons: &Vec<Vec<u64>>, joltages: &Vec<u64>) -> u64 {
+// E.g. `[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}`
+// The order of buttons doesn't really matter.
+//
+// Let's define variables for the amount of times each button is pressed:
+// x_0 = amount of (3) pressed.
+// x_1 = amount of (1,3) pressed.
+// x_2 = amount of (2) pressed.
+// x_3 = amount of (2,3) pressed.
+// x_4 = amount of (0,2) pressed.
+// x_5 = amount of (0,1) pressed.
+//
+// The objective is to minimize the amount of button presses, which is the sum of all variables:
+// cost = x_0 + x_1 + x_2 + x_3 + x_4 + x_5
+//
+// We can write this as a linear problem:
+// 0*x_0 + 0*x_1 + 0*x_2 + 0*x_3 + 1*x_4 + 1*x_5 = 3
+// 0*x_0 + 1*x_1 + 0*x_2 + 0*x_3 + 0*x_4 + 1*x_5 = 5
+// 0*x_0 + 0*x_1 + 1*x_2 + 1*x_3 + 1*x_4 + 0*x_5 = 4
+// 1*x_0 + 1*x_1 + 0*x_2 + 1*x_3 + 0*x_4 + 0*x_5 = 7
+
+// The constraints are that all x_i >= 0 and integer.
+//
+fn min_buttons_joltage(buttons: &[Vec<u64>], joltages: &[u64]) -> u64 {
     let mut vars = ProblemVariables::new();
 
-    let mut x: Vec<Variable> = Vec::new();
-    for joltage in joltages {
-        let var = vars.add(variable().min(0).max(*joltage as f64));
-        x.push(var);
+    let mut x: Vec<Variable> = Vec::with_capacity(buttons.len());
+    for _ in 0..buttons.len() {
+        x.push(vars.add(variable().min(0).integer()));
     }
 
     let objective: Expression = x.iter().sum();
     let mut model = vars.minimise(objective).using(scip);
 
-    // TODO: constraints.
+    for (joltage_index, joltage) in joltages.iter().enumerate() {
+        let joltage_index = joltage_index as u64;
+        let mut lhs: Expression = Expression::from(0);
+        for (button_index, button) in buttons.iter().enumerate() {
+            if button.contains(&joltage_index) {
+                lhs = lhs + x[button_index];
+            }
+        }
 
-    0 // TODO
+        model = model.with(lhs.eq(*joltage as f64));
+    }
+
+    let solution = model.solve().unwrap();
+    let amount_buttons_pressed = x.iter().map(|&v| solution.value(v) as u64).sum();
+
+    amount_buttons_pressed
 }
 
 fn solve(filename: &str) -> (u64, u64) {
@@ -114,7 +150,7 @@ fn solve(filename: &str) -> (u64, u64) {
         // dbg!(&lights, &buttons, &joltage);
 
         total_amount_min_buttons_lights += min_buttons_lights(lights, &buttons);
-        // total_amount_min_buttons_joltage += min_buttons_joltage(&buttons, &joltage);
+        total_amount_min_buttons_joltage += min_buttons_joltage(&buttons, &joltage);
     }
 
     (
@@ -130,12 +166,12 @@ fn main() {
         "Result amount buttons pushes for lights example: {}",
         example_amount_button_pushes_lights
     );
-    // assert_eq!(example_amount_button_pushes_lights, 7);
+    assert_eq!(example_amount_button_pushes_lights, 7);
     println!(
         "Result amount buttons pushes for joltage example: {}",
         example_amount_button_pushes_joltage
     );
-    // assert_eq!(example_amount_button_pushes_joltage, 33);
+    assert_eq!(example_amount_button_pushes_joltage, 33);
     println!();
 
     let (actual_amount_button_pushes_lights, actual_amount_button_pushes_joltage) =
@@ -145,11 +181,11 @@ fn main() {
         actual_amount_button_pushes_lights
     );
     assert_eq!(actual_amount_button_pushes_lights, 550);
-    // println!(
-    //     "Result amount buttons pushes for joltage actual: {}",
-    //     actual_amount_button_pushes_joltage
-    // );
-    // assert_eq!(actual_amount_button_pushes_joltage, 0);
+    println!(
+        "Result amount buttons pushes for joltage actual: {}",
+        actual_amount_button_pushes_joltage
+    );
+    assert_eq!(actual_amount_button_pushes_joltage, 20042);
     println!();
 
     println!("Done");
