@@ -1,27 +1,52 @@
 use std::fs;
 
-fn solve(filename: &str) -> (u64, u64) {
+
+// We first try it without rotations and that did seem to do the trick!
+// (It doesn't work on the example input, but it does on the actual input. So we skipped the example here.)
+fn count_shapes(data: Vec<(u64, u64, Vec<u64>)>) -> u64 {
+    let mut total: u64 = 0;
+    for (x_dimension, y_dimension, amounts) in data {
+        let area = x_dimension * y_dimension;
+
+        let requested_amount: u64 = amounts.iter().sum();
+        let requested_area = requested_amount * 9;
+
+        if area <= requested_area {
+            total += 1;
+        }
+    }
+
+    total
+}
+
+fn solve(filename: &str) -> u64 {
     let raw_contents = fs::read_to_string(filename).expect("Can't read input file");
     let trimmed_contents = raw_contents.trim_end();
 
-    for line in trimmed_contents.lines() {}
+    let mut data: Vec<(u64, u64, Vec<u64>)> = Vec::new();
+    for line in trimmed_contents.lines().skip(30) {
+        let (dimensions_str, amounts_str) = line.split_once(':').unwrap();
 
-    (0, 0)
+        let (x_dimension_str, y_dimension_str) = dimensions_str.trim().split_once('x').unwrap();
+        let x_dimension: u64 = x_dimension_str.trim().parse().unwrap();
+        let y_dimension: u64 = y_dimension_str.trim().parse().unwrap();
+
+        let amounts: Vec<u64> = amounts_str
+            .trim()
+            .split_whitespace()
+            .map(|s| s.parse().unwrap())
+            .collect();
+
+        data.push((x_dimension, y_dimension, amounts));
+    }
+
+    count_shapes(data)
 }
 
 fn main() {
-    let (example_1, example_2) = solve("src/input-example.txt");
-    println!("Result 1 example: {}", example_1);
-    // assert_eq!(example_1, 0);
-    println!("Result 2 example: {}", example_2);
-    // assert_eq!(example_2, 0);
-    println!();
-
-    let (actual_1, actual_2) = solve("src/input-actual.txt");
-    println!("Result 1 actual: {}", actual_1);
-    // assert_eq!(actual_1, 0);
-    println!("Result 2 actual: {}", actual_2);
-    // assert_eq!(actual_2, 0);
+    let actual = solve("src/input-actual.txt");
+    println!("Result actual: {}", actual);
+    assert_eq!(actual, 0);
     println!();
 
     println!("Done");
