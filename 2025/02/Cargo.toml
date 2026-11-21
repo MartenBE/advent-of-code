@@ -1,0 +1,7 @@
+[package]
+name = "aoc-2025-02"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+divisors_fixed = "0.4.0"
