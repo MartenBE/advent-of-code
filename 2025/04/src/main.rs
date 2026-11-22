@@ -1,3 +1,5 @@
+use aoc::result_printer::print_results;
+
 const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
@@ -119,30 +121,7 @@ fn solve(raw_contents: &str) -> (u32, u32) {
 }
 
 fn main() {
-    let (example_accessible_rolls_total, example_removed_rolls_total) =
-        solve(EXAMPLE);
-    println!(
-        "Result total accessible paper rolls example: {}",
-        example_accessible_rolls_total
-    );
-    println!(
-        "Result total removed paper rolls example: {}",
-        example_removed_rolls_total
-    );
-    println!();
-
-    let (actual_accessible_rolls_total, actual_removed_rolls_total) = solve(ACTUAL);
-    println!(
-        "Result total accessible paper rolls actual: {}",
-        actual_accessible_rolls_total
-    );
-    println!(
-        "Result total removed paper rolls actual: {}",
-        actual_removed_rolls_total
-    );
-    println!();
-
-    println!("Done");
+    print_results(solve(EXAMPLE), solve(ACTUAL));
 }
 
 #[cfg(test)]

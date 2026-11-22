@@ -1,3 +1,4 @@
+use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
 const EXAMPLE: &str = include_str!("../input/example.txt");
@@ -93,17 +94,7 @@ fn solve(raw_contents: &str) -> (u64, u64) {
 }
 
 fn main() {
-    let (example_amount_splits, example_amount_paths) = solve(EXAMPLE);
-    println!("Result amount splits example: {}", example_amount_splits);
-    println!("Result amount paths example: {}", example_amount_paths);
-    println!();
-
-    let (actual_amount_splits, actual_amount_paths) = solve(ACTUAL);
-    println!("Result amount splits actual: {}", actual_amount_splits);
-    println!("Result amount paths actual: {}", actual_amount_paths);
-    println!();
-
-    println!("Done");
+    print_results(solve(EXAMPLE), solve(ACTUAL));
 }
 
 #[cfg(test)]

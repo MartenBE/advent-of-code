@@ -1,12 +1,19 @@
 [workspace]
 resolver = "3"
-members = ["libs", "2024/*", "2025/*"]
+members = [
+    "2015/*",
+    "2024/*",
+    "2025/*",
+    "aoc",
+]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
+aoc = { path = "aoc" }
 itertools = "0.14.0"
-regex = "1.12.2"
+md5 = "0.8.1"
+regex = "1.13.2"
 good_lp = { version = "1.15.3", default-features = false, features = ["microlp"] }

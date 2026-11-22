@@ -1,10 +1,10 @@
 mod safe;
+use aoc::result_printer::print_results;
 
 const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
-
     let mut safe = safe::Safe {
         value: start,
         size: size,
@@ -34,18 +34,7 @@ fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
 }
 
 fn main() {
-    let (mut amount_exact_zeroes, mut amount_passed_zeroes) = solve(EXAMPLE, 100, 50);
-    println!("Result amount exact zeroes example: {}", amount_exact_zeroes);
-    println!("Result amount passed zeroes example: {}", amount_passed_zeroes);
-
-    println!();
-
-    (amount_exact_zeroes, amount_passed_zeroes) = solve(ACTUAL, 100, 50);
-    println!("Result amount exact zeroes actual: {}", amount_exact_zeroes);
-    println!("Result amount passed zeroes actual: {}", amount_passed_zeroes);
-
-    println!();
-    println!("Done");
+    print_results(solve(EXAMPLE, 100, 50), solve(ACTUAL, 100, 50))
 }
 
 #[cfg(test)]

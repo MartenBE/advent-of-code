@@ -1,3 +1,5 @@
+use aoc::result_printer::print_results;
+
 const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
@@ -58,10 +60,7 @@ fn solve2(raw_contents: &str) -> u64 {
     let mut numbers_to_process: Vec<u64> = Vec::new();
     for c in (0..amount_columns).rev() {
         if let Some((operator, number_chars)) = chars[c].split_last() {
-            let number_str: String = number_chars
-                .iter()
-                .filter(|x| !x.is_whitespace())
-                .collect();
+            let number_str: String = number_chars.iter().filter(|x| !x.is_whitespace()).collect();
             if !number_str.is_empty() {
                 let number: u64 = number_str.trim().parse().unwrap();
                 numbers_to_process.push(number);
@@ -88,25 +87,10 @@ fn solve2(raw_contents: &str) -> u64 {
 }
 
 fn main() {
-    let example_grand_total = solve(EXAMPLE);
-    println!("Result grand total example: {}", example_grand_total);
-    let example_corrected_grand_total = solve2(EXAMPLE);
-    println!(
-        "Result corrected grand total example: {}",
-        example_corrected_grand_total
+    print_results(
+        (solve(EXAMPLE), solve2(EXAMPLE)),
+        (solve(ACTUAL), solve2(ACTUAL)),
     );
-    println!();
-
-    let actual_grand_total = solve(ACTUAL);
-    println!("Result grand total actual: {}", actual_grand_total);
-    let actual_corrected_grand_total = solve2(ACTUAL);
-    println!(
-        "Result correct grand total actual: {}",
-        actual_corrected_grand_total
-    );
-    println!();
-
-    println!("Done");
 }
 
 #[cfg(test)]

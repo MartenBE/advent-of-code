@@ -1,3 +1,4 @@
+use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
 const EXAMPLE: &str = include_str!("../input/example.txt");
@@ -75,30 +76,7 @@ fn solve(raw_contents: &str) -> (u32, u64) {
 }
 
 fn main() {
-    let (example_two_digit_total, example_n_digit_total) = solve(EXAMPLE);
-    println!(
-        "Result total max joltage 2 batteries example: {}",
-        example_two_digit_total
-    );
-    println!(
-        "Result total max joltage n batteries example: {}",
-        example_n_digit_total
-    );
-    println!();
-
-    let (actual_two_digit_total, actual_n_digit_total) = solve(ACTUAL);
-
-    println!(
-        "Result total max joltage 2 batteries actual: {}",
-        actual_two_digit_total
-    );
-    println!(
-        "Result total max joltage n batteries actual: {}",
-        actual_n_digit_total
-    );
-    println!();
-
-    println!("Done");
+    print_results(solve(EXAMPLE), solve(ACTUAL));
 }
 
 #[cfg(test)]

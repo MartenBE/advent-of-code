@@ -1,3 +1,4 @@
+use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
 const EXAMPLE: &str = include_str!("../input/example.txt");
@@ -70,34 +71,17 @@ fn read_input(raw_contents: &str) -> HashMap<String, Vec<String>> {
 }
 
 fn main() {
-    let example_cables = read_input(EXAMPLE);
-    let example_different_paths = count_paths(&example_cables, "you", "out");
-    println!(
-        "Result different paths example: {}",
-        example_different_paths
-    );
-
-    let example_cables_2 = read_input(EXAMPLE_2);
-    let example_different_paths_with_dac_and_fft =
-        count_paths_with_dac_and_fft(&example_cables_2, "svr", "dac", "fft", "out");
-    println!(
-        "Result different paths with dac and fft example: {}",
-        example_different_paths_with_dac_and_fft
-    );
-    println!();
-
     let actual_cables = read_input(ACTUAL);
-    let actual_different_paths = count_paths(&actual_cables, "you", "out");
-    println!("Result different paths actual: {}", actual_different_paths);
-    let actual_different_paths_with_dac_and_fft =
-        count_paths_with_dac_and_fft(&actual_cables, "svr", "dac", "fft", "out");
-    println!(
-        "Result different paths with dac and fft actual: {}",
-        actual_different_paths_with_dac_and_fft
+    print_results(
+        (
+            count_paths(&read_input(EXAMPLE), "you", "out"),
+            count_paths_with_dac_and_fft(&read_input(EXAMPLE_2), "svr", "dac", "fft", "out"),
+        ),
+        (
+            count_paths(&actual_cables, "you", "out"),
+            count_paths_with_dac_and_fft(&actual_cables, "svr", "dac", "fft", "out"),
+        ),
     );
-    println!();
-
-    println!("Done");
 }
 
 #[cfg(test)]

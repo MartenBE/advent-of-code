@@ -1,3 +1,4 @@
+use aoc::result_printer::print_results;
 use divisors_fixed::Divisors;
 
 const EXAMPLE: &str = include_str!("../input/example.txt");
@@ -83,31 +84,7 @@ fn solve(contents: &str) -> (u64, u64) {
 }
 
 fn main() {
-    let (example_sum_repeated_twice, example_sum_repeated_multiple_times) =
-        solve(EXAMPLE);
-    println!(
-        "Result twice repeated example: {}",
-        example_sum_repeated_twice
-    );
-    println!(
-        "Result multiple repeated example: {}",
-        example_sum_repeated_multiple_times
-    );
-    println!();
-
-    let (actual_sum_repeated_twice, actual_sum_repeated_multiple_times) =
-        solve(ACTUAL);
-    println!(
-        "Result twice repeated example: {}",
-        actual_sum_repeated_twice
-    );
-    println!(
-        "Result multiple repeated example: {}",
-        actual_sum_repeated_multiple_times
-    );
-    println!();
-
-    println!("Done");
+    print_results(solve(EXAMPLE), solve(ACTUAL));
 }
 
 #[cfg(test)]

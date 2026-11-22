@@ -1,3 +1,4 @@
+use aoc::result_printer::print_results;
 
 use geo::{Contains, Coord, LineString, Polygon, Rect, coord};
 
@@ -72,23 +73,7 @@ fn solve(raw_contents: &str) -> (u64, u64) {
 }
 
 fn main() {
-    let (example_max_area, example_max_redgreen_area) = solve(EXAMPLE);
-    println!("Result max area example: {}", example_max_area);
-    println!(
-        "Result max redgreen area example: {}",
-        example_max_redgreen_area
-    );
-    println!();
-
-    let (actual_max_area, actual_max_redgreen_area) = solve(ACTUAL);
-    println!("Result max area actual: {}", actual_max_area);
-    println!(
-        "Result max redgreen area actual: {}",
-        actual_max_redgreen_area
-    );
-    println!();
-
-    println!("Done");
+    print_results(solve(EXAMPLE), solve(ACTUAL));
 }
 
 #[cfg(test)]

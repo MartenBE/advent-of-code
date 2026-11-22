@@ -1,3 +1,4 @@
+use aoc::result_printer::print_results;
 use std::cmp::Reverse;
 
 mod disjoint_sets;
@@ -123,20 +124,7 @@ fn solve(raw_contents: &str, amount_pairs: usize) -> (u64, u64) {
 }
 
 fn main() {
-    let (example_size_estimate, example_length_estimate) = solve(EXAMPLE, 10);
-    println!("Result size estimate example: {}", example_size_estimate);
-    println!(
-        "Result length estimate example: {}",
-        example_length_estimate
-    );
-    println!();
-
-    let (actual_size_estimate, actual_length_estimate) = solve(ACTUAL, 1000);
-    println!("Result size estimate actual: {}", actual_size_estimate);
-    println!("Result length estimate actual: {}", actual_length_estimate);
-    println!();
-
-    println!("Done");
+    print_results(solve(EXAMPLE, 10), solve(ACTUAL, 1000));
 }
 
 #[cfg(test)]

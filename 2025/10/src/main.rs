@@ -1,3 +1,4 @@
+use aoc::result_printer::print_results;
 use good_lp::Expression;
 use good_lp::ProblemVariables;
 use good_lp::Solution;
@@ -161,31 +162,7 @@ fn solve(raw_contents: &str) -> (u64, u64) {
 }
 
 fn main() {
-    let (example_amount_button_pushes_lights, example_amount_button_pushes_joltage) =
-        solve(EXAMPLE);
-    println!(
-        "Result amount buttons pushes for lights example: {}",
-        example_amount_button_pushes_lights
-    );
-    println!(
-        "Result amount buttons pushes for joltage example: {}",
-        example_amount_button_pushes_joltage
-    );
-    println!();
-
-    let (actual_amount_button_pushes_lights, actual_amount_button_pushes_joltage) =
-        solve(ACTUAL);
-    println!(
-        "Result amount buttons pushes for lights actual: {}",
-        actual_amount_button_pushes_lights
-    );
-    println!(
-        "Result amount buttons pushes for joltage actual: {}",
-        actual_amount_button_pushes_joltage
-    );
-    println!();
-
-    println!("Done");
+    print_results(solve(EXAMPLE), solve(ACTUAL));
 }
 
 #[cfg(test)]

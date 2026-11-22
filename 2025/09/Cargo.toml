@@ -4,4 +4,5 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+aoc.workspace = true
 geo = "0.32.0"

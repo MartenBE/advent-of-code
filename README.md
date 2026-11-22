@@ -23,7 +23,7 @@ Solutions in Rust, organised as a single Cargo workspace.
 |-- ...
 |-- Cargo.lock
 |-- Cargo.toml
-|-- libs                        # shared helpers
+|-- aoc                         # shared helpers
 `-- README.md
 
 ```
@@ -44,3 +44,11 @@ cargo test -p aoc-2025-11    # run that day's tests
 ```
 
 These work from anywhere in the repo. Inside a day's folder, a plain `cargo run` / `cargo test` is enough.
+
+## Conventions
+
+- Create different functions for part 1 and part 2, don't create a single function returning both.
+- Everything is created in-house, with the exception of:
+    - Everything in `std`.
+    - Cryptographic functionality.
+    - Linear programming algorithms.

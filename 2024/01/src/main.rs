@@ -1,4 +1,4 @@
-use libs::input_reader::read_delimited_file;
+use aoc::input_reader::read_delimited_file;
 
 const EXAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/input/example.txt");
 

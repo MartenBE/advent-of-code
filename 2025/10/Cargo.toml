@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+aoc.workspace = true
 good_lp.workspace = true
 itertools.workspace = true
 regex.workspace = true

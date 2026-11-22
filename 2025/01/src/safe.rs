@@ -12,14 +12,13 @@ impl Safe {
         let new_number: i16 = match direction {
             'L' => self.value - smallest_amount,
             'R' => self.value + smallest_amount,
-            _   => panic!("invalid direction"),
+            _ => panic!("invalid direction"),
         };
 
         // - Don't count if you start from zero.
         // - If 0 then we pass 0.
         // - If out of [0, size] we have an under-/overflow and thus pass 0.
-        if self.value != 0
-        && (new_number <= 0 || new_number >= self.size) {
+        if self.value != 0 && (new_number <= 0 || new_number >= self.size) {
             amount_passed_zeroes += 1;
         }
 
