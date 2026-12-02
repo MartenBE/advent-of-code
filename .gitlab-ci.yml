@@ -1,0 +1,43 @@
+image: rust:1.99
+
+stages:
+  - lint
+  - test
+
+variables:
+  CARGO_HOME: ${CI_PROJECT_DIR}/.cargo
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_WARNINGS: deny
+
+default:
+  cache:
+    key:
+      files:
+        - Cargo.lock
+    paths:
+      - .cargo/registry/index
+      - .cargo/registry/cache
+      - .cargo/git/db
+      - target
+  before_script:
+    - rustc --version && cargo --version
+
+format:
+  stage: lint
+  cache: [] # Don't waste time with fetching the cache, format job doesn't need it.
+  before_script:
+    - rustup component add rustfmt
+  script:
+    - cargo fmt --check
+
+clippy:
+  stage: lint
+  before_script:
+    - rustup component add clippy
+  script:
+    - cargo clippy --locked --all-targets
+
+test:
+  stage: test
+  script:
+    - cargo test --locked
