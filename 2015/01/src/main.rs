@@ -1,4 +1,4 @@
-use aoc::result_printer::print_result_actual_only;
+use aoc::result_printer::print_results;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
 
@@ -38,7 +38,7 @@ fn determine_floor(directions: &str) -> i32 {
 }
 
 fn main() {
-    print_result_actual_only((determine_floor(ACTUAL), determine_basement_index(ACTUAL)));
+    print_results((determine_floor(ACTUAL), determine_basement_index(ACTUAL)));
 }
 
 #[cfg(test)]

@@ -1,4 +1,4 @@
-use aoc::result_printer::print_result_actual_only;
+use aoc::result_printer::print_results;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
 
@@ -48,7 +48,7 @@ fn total_needed_ribbon(all_dimensions: &str) -> u32 {
 }
 
 fn main() {
-    print_result_actual_only((total_needed_paper(ACTUAL), total_needed_ribbon(ACTUAL)));
+    print_results((total_needed_paper(ACTUAL), total_needed_ribbon(ACTUAL)));
 }
 
 #[cfg(test)]

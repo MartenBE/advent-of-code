@@ -1,7 +1,6 @@
 use aoc::result_printer::print_results;
 use divisors_fixed::Divisors;
 
-const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 fn is_multiple_repeated_digit_sequence(number_text: &str) -> bool {
@@ -84,12 +83,14 @@ fn solve(contents: &str) -> (u64, u64) {
 }
 
 fn main() {
-    print_results(solve(EXAMPLE), solve(ACTUAL));
+    print_results(solve(ACTUAL));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
     fn example() {

@@ -5,7 +5,6 @@ mod disjoint_sets;
 
 use disjoint_sets::DisjointSets;
 
-const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 #[derive(Hash, PartialEq, Eq)]
@@ -124,12 +123,14 @@ fn solve(raw_contents: &str, amount_pairs: usize) -> (u64, u64) {
 }
 
 fn main() {
-    print_results(solve(EXAMPLE, 10), solve(ACTUAL, 1000));
+    print_results(solve(ACTUAL, 1000));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
     fn example() {

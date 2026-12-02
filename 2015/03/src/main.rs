@@ -1,4 +1,4 @@
-use aoc::result_printer::print_result_actual_only;
+use aoc::result_printer::print_results;
 use std::collections::HashSet;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
@@ -64,7 +64,7 @@ fn houses_visited_with_robosanta(directions: &str) -> usize {
 }
 
 fn main() {
-    print_result_actual_only((
+    print_results((
         houses_visited(ACTUAL),
         houses_visited_with_robosanta(ACTUAL),
     ));

@@ -1,4 +1,4 @@
-use aoc::result_printer::print_result_actual_only;
+use aoc::result_printer::print_results;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii();
 
@@ -55,7 +55,7 @@ fn total_nice2_strings(input: &str) -> usize {
 }
 
 fn main() {
-    print_result_actual_only((total_nice_strings(ACTUAL), total_nice2_strings(ACTUAL)));
+    print_results((total_nice_strings(ACTUAL), total_nice2_strings(ACTUAL)));
 }
 
 #[cfg(test)]

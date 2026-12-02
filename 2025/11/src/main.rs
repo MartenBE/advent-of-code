@@ -1,8 +1,6 @@
 use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
-const EXAMPLE: &str = include_str!("../input/example.txt");
-const EXAMPLE_2: &str = include_str!("../input/example-2.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 fn dfs_visit(
@@ -72,21 +70,18 @@ fn read_input(raw_contents: &str) -> HashMap<String, Vec<String>> {
 
 fn main() {
     let actual_cables = read_input(ACTUAL);
-    print_results(
-        (
-            count_paths(&read_input(EXAMPLE), "you", "out"),
-            count_paths_with_dac_and_fft(&read_input(EXAMPLE_2), "svr", "dac", "fft", "out"),
-        ),
-        (
-            count_paths(&actual_cables, "you", "out"),
-            count_paths_with_dac_and_fft(&actual_cables, "svr", "dac", "fft", "out"),
-        ),
-    );
+    print_results((
+        count_paths(&actual_cables, "you", "out"),
+        count_paths_with_dac_and_fft(&actual_cables, "svr", "dac", "fft", "out"),
+    ));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const EXAMPLE: &str = include_str!("../input/example.txt");
+    const EXAMPLE_2: &str = include_str!("../input/example-2.txt");
 
     #[test]
     fn example() {

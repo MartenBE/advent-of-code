@@ -1,7 +1,6 @@
 use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
-const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 fn _compute_max_number_with_n_digits<'a>(
@@ -76,12 +75,14 @@ fn solve(raw_contents: &str) -> (u32, u64) {
 }
 
 fn main() {
-    print_results(solve(EXAMPLE), solve(ACTUAL));
+    print_results(solve(ACTUAL));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
     fn example() {

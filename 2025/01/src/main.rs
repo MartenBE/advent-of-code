@@ -1,7 +1,6 @@
 mod safe;
 use aoc::result_printer::print_results;
 
-const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
@@ -34,12 +33,14 @@ fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
 }
 
 fn main() {
-    print_results(solve(EXAMPLE, 100, 50), solve(ACTUAL, 100, 50))
+    print_results(solve(ACTUAL, 100, 50))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
     fn example() {

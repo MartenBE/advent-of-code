@@ -1,4 +1,4 @@
-use aoc::result_printer::print_result_actual_only;
+use aoc::result_printer::print_results;
 
 const ACTUAL: &str = "ckczppom";
 
@@ -31,7 +31,7 @@ fn mine_md5_6_zeros(secret_key: &str) -> u32 {
 }
 
 fn main() {
-    print_result_actual_only((mine_md5_5_zeros(ACTUAL), mine_md5_6_zeros(ACTUAL)));
+    print_results((mine_md5_5_zeros(ACTUAL), mine_md5_6_zeros(ACTUAL)));
 }
 
 #[cfg(test)]

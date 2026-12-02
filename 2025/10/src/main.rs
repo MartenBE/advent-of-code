@@ -10,7 +10,6 @@ use itertools::Itertools;
 use regex::Regex;
 use std::panic;
 
-const EXAMPLE: &str = include_str!("../input/example.txt");
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 fn parse_lights(input: &str) -> u64 {
@@ -162,12 +161,14 @@ fn solve(raw_contents: &str) -> (u64, u64) {
 }
 
 fn main() {
-    print_results(solve(EXAMPLE), solve(ACTUAL));
+    print_results(solve(ACTUAL));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
     fn example() {

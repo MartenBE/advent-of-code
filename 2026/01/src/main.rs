@@ -1,4 +1,4 @@
-use aoc::result_printer::print_result_actual_only;
+use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
@@ -36,7 +36,7 @@ fn product_of_least_common_ids(ids: &str) -> u64 {
 }
 
 fn main() {
-    print_result_actual_only((
+    print_results((
         product_of_most_common_ids(ACTUAL),
         product_of_least_common_ids(ACTUAL),
     ));
