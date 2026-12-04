@@ -2,57 +2,65 @@ use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
-const WAYPOINTS: &str = "roygbv";
-const SEARCHSPACE: &str = "roygbvroygbv";
+const COLORS: &str = "roygbv";
 
-fn amount_steps(position: usize, next_waypoint: char) -> usize {
-    SEARCHSPACE[(position + 1)..].find(next_waypoint).unwrap() + 1
+fn distance_to(position: usize, next_color: char) -> usize {
+    // First attempt by myself (works).
+    //
+    // COLORS.repeat(2)[(position + 1)..].find(next_color).unwrap() + 1;
+
+    // Second attempt after hint from LLM for optimization.
+    let mut target = COLORS.find(next_color).unwrap();
+    if target <= position {
+        target += COLORS.len();
+    }
+
+    target - position
 }
 
 fn travel_distance(program: &str) -> usize {
     let mut position = 0;
-    let mut total_steps = 0;
+    let mut total_distance = 0;
 
-    for c in program.chars() {
-        let steps = amount_steps(position, c);
-        total_steps += steps;
-        position = (position + steps) % WAYPOINTS.len();
+    for color in program.chars() {
+        let distance = distance_to(position, color);
+        total_distance += distance;
+        position = (position + distance) % COLORS.len();
     }
 
-    total_steps
+    total_distance
 }
 
-fn shortest_travel_distance(program: &str) -> usize {
+fn largest_travel_distance(program: &str) -> usize {
     let mut position = 0;
-    let mut total_steps = 0;
-    let mut frequencies: HashMap<char, usize> = HashMap::new();
+    let mut total_distance = 0;
+    let mut counts: HashMap<char, usize> = HashMap::new();
 
-    for c in program.chars() {
-        frequencies.entry(c).and_modify(|f| *f += 1).or_insert(1);
+    for color in program.chars() {
+        counts
+            .entry(color)
+            .and_modify(|count| *count += 1)
+            .or_insert(1);
     }
 
-    while !frequencies.is_empty() {
-        let mut char_with_largest_distance = *frequencies.keys().next().unwrap();
-        let mut max_steps = amount_steps(position, char_with_largest_distance);
+    while !counts.is_empty() {
+        let (farthest_color, distance) = counts
+            .keys()
+            .map(|&color| (color, distance_to(position, color)))
+            .max_by_key(|&(_, distance)| distance)
+            .unwrap();
 
-        for c in frequencies.keys() {
-            let steps = amount_steps(position, *c);
-            if steps > max_steps {
-                char_with_largest_distance = *c;
-                max_steps = steps;
-            }
-        }
-
-        let frequency = frequencies.remove(&char_with_largest_distance).unwrap();
-        total_steps += frequency * max_steps;
-        position = (position + max_steps) % WAYPOINTS.len();
+        let count = counts.remove(&farthest_color).unwrap();
+        // steps to the letter + loops to the next same letter if present
+        total_distance += distance + (count - 1) * COLORS.len();
+        position = (position + distance) % COLORS.len();
     }
 
-    total_steps
+    total_distance
 }
 
 fn main() {
-    print_results((travel_distance(ACTUAL), shortest_travel_distance(ACTUAL)));
+    print_results((travel_distance(ACTUAL), largest_travel_distance(ACTUAL)));
 }
 
 #[cfg(test)]
@@ -61,6 +69,7 @@ mod tests {
 
     #[test]
     fn example_1() {
+        assert_eq!(travel_distance("obbvb"), 16);
         assert_eq!(travel_distance("roygbv"), 11);
         assert_eq!(travel_distance("vbgyor"), 30);
         assert_eq!(travel_distance("vvvvvv"), 35);
@@ -73,13 +82,14 @@ mod tests {
 
     #[test]
     fn example_2() {
-        // assert_eq!(shortest_travel_distance("vrvbvg"), 33);
-        assert_eq!(shortest_travel_distance("groovyyoyo"), 11);
-        assert_eq!(shortest_travel_distance("roygbvroygbvroygbv"), 11);
+        assert_eq!(largest_travel_distance("rybryb"), 32);
+        assert_eq!(largest_travel_distance("vrvbvg"), 33);
+        assert_eq!(largest_travel_distance("groovyyoyo"), 55);
+        assert_eq!(largest_travel_distance("roygbvroygbvroygbv"), 103);
     }
 
-    // #[test]
-    // fn actual_2() {
-    //     assert_eq!(product_of_least_common_ids(ACTUAL), 136246968);
-    // }
+    #[test]
+    fn actual_2() {
+        assert_eq!(largest_travel_distance(ACTUAL), 6367);
+    }
 }
