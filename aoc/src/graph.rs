@@ -2,59 +2,63 @@ use serde::{Deserialize, Serialize};
 use serde_json::to_string;
 use std::vec::Vec;
 
-type NodeId = usize;
+type VertexId = usize;
 type EdgeId = usize;
 
 #[derive(Serialize, Deserialize)]
-struct DirectedGraph<NodeData, EdgeData> {
-    nodes: Vec<Node<NodeData>>,
+struct DirectedGraph<VertexData, EdgeData> {
+    vertices: Vec<Vertex<VertexData>>,
     edges: Vec<Edge<EdgeData>>,
 }
 
 #[derive(Serialize, Deserialize)]
-struct Node<NodeData> {
-    id: NodeId,
+struct Vertex<VertexData> {
+    id: VertexId,
     edge_ids: Vec<EdgeId>, // outbound, TODO: inbound?
-    data: NodeData,
+    data: VertexData,
 }
 
 #[derive(Serialize, Deserialize)]
 struct Edge<EdgeData> {
     id: EdgeId,
-    source: NodeId,
-    target: NodeId,
+    source: VertexId,
+    target: VertexId,
     data: EdgeData,
 }
 
-impl<NodeData, EdgeData> DirectedGraph<NodeData, EdgeData> {
+impl<VertexData, EdgeData> DirectedGraph<VertexData, EdgeData> {
     fn new() -> Self {
         Self {
-            nodes: vec![],
+            vertices: vec![],
             edges: vec![],
         }
     }
 
-    fn add_node(&mut self, data: NodeData) -> NodeId {
-        let node_id = self.nodes.len();
-        self.nodes.push(Node {
-            id: node_id,
+    fn add_vertex(&mut self, data: VertexData) -> VertexId {
+        let vertex_id = self.vertices.len();
+        self.vertices.push(Vertex {
+            id: vertex_id,
             edge_ids: vec![],
             data: data,
         });
 
-        node_id
+        vertex_id
     }
 
-    fn add_edge(&mut self, node_id_from: NodeId, node_id_to: NodeId, data: EdgeData) -> EdgeId {
+    fn remove_vertex(&mut self, vertex_id: VertexId) {
+
+    }
+
+    fn add_edge(&mut self, from_vertex_id: VertexId, to_vertex_id: VertexId, data: EdgeData) -> EdgeId {
         let edge_id = self.edges.len();
         self.edges.push(Edge {
             id: edge_id,
-            source: node_id_from,
-            target: node_id_to,
+            source: from_vertex_id,
+            target: to_vertex_id,
             data: data,
         });
 
-        self.nodes[node_id_from].edge_ids.push(edge_id);
+        self.vertices[from_vertex_id].edge_ids.push(edge_id);
 
         edge_id
     }
@@ -77,22 +81,22 @@ mod tests {
     fn create_a_directed_graph() -> DirectedGraph<String, String> {
         let mut g: DirectedGraph<String, String> = DirectedGraph::new();
 
-        let node_id_a = g.add_node(String::from("a"));
-        let node_id_b = g.add_node(String::from("b"));
-        let node_id_c = g.add_node(String::from("c"));
-        let node_id_d = g.add_node(String::from("d"));
+        let vertex_id_a = g.add_vertex(String::from("a"));
+        let vertex_id_b = g.add_vertex(String::from("b"));
+        let vertex_id_c = g.add_vertex(String::from("c"));
+        let vertex_id_d = g.add_vertex(String::from("d"));
 
-        assert_eq!(node_id_a, 0);
-        assert_eq!(node_id_b, 1);
-        assert_eq!(node_id_c, 2);
-        assert_eq!(node_id_d, 3);
+        assert_eq!(vertex_id_a, 0);
+        assert_eq!(vertex_id_b, 1);
+        assert_eq!(vertex_id_c, 2);
+        assert_eq!(vertex_id_d, 3);
 
-        let edge_ab = g.add_edge(node_id_a, node_id_b, String::from("a->b"));
-        let edge_bc = g.add_edge(node_id_b, node_id_c, String::from("b->c"));
-        let edge_cd = g.add_edge(node_id_c, node_id_d, String::from("c->d"));
-        let edge_da = g.add_edge(node_id_d, node_id_a, String::from("d->a"));
-        let edge_bd = g.add_edge(node_id_b, node_id_d, String::from("b->d"));
-        let edge_db = g.add_edge(node_id_d, node_id_b, String::from("d->b"));
+        let edge_ab = g.add_edge(vertex_id_a, vertex_id_b, String::from("a->b"));
+        let edge_bc = g.add_edge(vertex_id_b, vertex_id_c, String::from("b->c"));
+        let edge_cd = g.add_edge(vertex_id_c, vertex_id_d, String::from("c->d"));
+        let edge_da = g.add_edge(vertex_id_d, vertex_id_a, String::from("d->a"));
+        let edge_bd = g.add_edge(vertex_id_b, vertex_id_d, String::from("b->d"));
+        let edge_db = g.add_edge(vertex_id_d, vertex_id_b, String::from("d->b"));
 
         assert_eq!(edge_ab, 0);
         assert_eq!(edge_bc, 1);
@@ -185,5 +189,56 @@ mod tests {
     #[test]
     fn test_create_a_directed_graph() {
         create_a_directed_graph();
+    }
+
+    #[test]
+    fn test_remove_vertex() {
+        let mut g = create_a_directed_graph();
+
+        g.remove_vertex(1);
+
+        assert_json_eq(
+            &g,
+            r#"{
+                "edges":
+                [
+                    {
+                        "data": "c->d",
+                        "id": 2,
+                        "source": 2,
+                        "target": 3
+                    },
+                    {
+                        "data": "d->a",
+                        "id": 3,
+                        "source": 3,
+                        "target": 0
+                    }
+                ],
+                "nodes":
+                [
+                    {
+                        "data": "a",
+                        "edge_ids": [
+                        ],
+                        "id": 0
+                    },
+                    {
+                        "data": "c",
+                        "edge_ids": [
+                            2
+                        ],
+                        "id": 2
+                    },
+                    {
+                        "data": "d",
+                        "edge_ids": [
+                            3
+                        ],
+                        "id": 3
+                    }
+                ]
+            }"#,
+        );
     }
 }
