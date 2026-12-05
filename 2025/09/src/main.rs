@@ -1,4 +1,4 @@
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 
 use geo::{Contains, Coord, LineString, Polygon, Rect, coord};
 
@@ -11,7 +11,7 @@ const ACTUAL: &str = include_str!("../input/actual.txt");
 // TODO: Coordinate compression.
 // TODO: Faster algorithms, the current approach is too slow.
 
-fn max_area(points: &[Coord]) -> f64 {
+fn max_area_of(points: &[Coord]) -> f64 {
     let mut max_area: f64 = 0.0;
 
     for i in 0..points.len() {
@@ -28,7 +28,7 @@ fn max_area(points: &[Coord]) -> f64 {
     max_area
 }
 
-fn max_redgreen_area(points: &[Coord]) -> f64 {
+fn max_redgreen_area_of(points: &[Coord]) -> f64 {
     let mut max_area: f64 = 0.0;
 
     let polygon = Polygon::new(LineString::from(points.to_vec()), vec![]);
@@ -51,11 +51,9 @@ fn max_redgreen_area(points: &[Coord]) -> f64 {
     max_area
 }
 
-fn solve(raw_contents: &str) -> (u64, u64) {
-    let trimmed_contents = raw_contents.trim_end();
-
+fn parse_points(contents: &str) -> Vec<Coord> {
     let mut points: Vec<Coord> = Vec::new();
-    for line in trimmed_contents.lines() {
+    for line in contents.trim_end().lines() {
         let (prefix, suffix) = line.split_once(',').unwrap();
         let column: f64 = prefix.parse().unwrap();
         let row: f64 = suffix.parse().unwrap();
@@ -65,14 +63,19 @@ fn solve(raw_contents: &str) -> (u64, u64) {
         });
     }
 
-    let max_area = max_area(&points) as u64;
-    let max_redgreen_area = max_redgreen_area(&points) as u64;
+    points
+}
 
-    (max_area, max_redgreen_area)
+fn max_area(contents: &str) -> u64 {
+    max_area_of(&parse_points(contents)) as u64
+}
+
+fn max_redgreen_area(contents: &str) -> u64 {
+    max_redgreen_area_of(&parse_points(contents)) as u64
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL));
+    print_results(|| max_area(ACTUAL), || max_redgreen_area(ACTUAL));
 }
 
 #[cfg(test)]
@@ -82,12 +85,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE), (50, 24));
+    fn example_1() {
+        assert_eq!(max_area(EXAMPLE), 50);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL), (4760959496, 1343576598));
+    fn actual_1() {
+        assert_eq!(max_area(ACTUAL), 4760959496);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(max_redgreen_area(EXAMPLE), 24);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(max_redgreen_area(ACTUAL), 1343576598);
     }
 }

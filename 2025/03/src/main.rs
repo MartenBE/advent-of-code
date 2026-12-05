@@ -1,4 +1,4 @@
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
 const ACTUAL: &str = include_str!("../input/actual.txt");
@@ -60,22 +60,27 @@ fn compute_max_two_digit_number(digit_string: &str) -> u32 {
     best_value
 }
 
-fn solve(raw_contents: &str) -> (u32, u64) {
-    let trimmed_contents = raw_contents.trim_end();
+fn total_two_digit_max(contents: &str) -> u32 {
+    contents
+        .trim_end()
+        .lines()
+        .map(compute_max_two_digit_number)
+        .sum()
+}
 
-    let mut total_two_digit_max: u32 = 0;
-    let mut total_n_digit_max: u64 = 0;
-
-    for line in trimmed_contents.lines() {
-        total_two_digit_max += compute_max_two_digit_number(line);
-        total_n_digit_max += compute_max_number_with_n_digits(line, 12);
-    }
-
-    (total_two_digit_max, total_n_digit_max)
+fn total_twelve_digit_max(contents: &str) -> u64 {
+    contents
+        .trim_end()
+        .lines()
+        .map(|line| compute_max_number_with_n_digits(line, 12))
+        .sum()
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL));
+    print_results(
+        || total_two_digit_max(ACTUAL),
+        || total_twelve_digit_max(ACTUAL),
+    );
 }
 
 #[cfg(test)]
@@ -85,12 +90,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE), (357, 3121910778619));
+    fn example_1() {
+        assert_eq!(total_two_digit_max(EXAMPLE), 357);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL), (17694, 175659236361660));
+    fn actual_1() {
+        assert_eq!(total_two_digit_max(ACTUAL), 17694);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(total_twelve_digit_max(EXAMPLE), 3121910778619);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(total_twelve_digit_max(ACTUAL), 175659236361660);
     }
 }

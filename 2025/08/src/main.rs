@@ -1,4 +1,4 @@
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 use std::cmp::Reverse;
 
 mod disjoint_sets;
@@ -43,7 +43,7 @@ impl PartialEq for PossibleConnection {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-fn size_estimate(
+fn size_estimate_of(
     boxes: &[JunctionBox],
     connections: &[PossibleConnection],
     amount_pairs: usize,
@@ -69,7 +69,7 @@ fn size_estimate(
     estimate
 }
 
-fn length_estimate(boxes: &[JunctionBox], connections: &[PossibleConnection]) -> u64 {
+fn length_estimate_of(boxes: &[JunctionBox], connections: &[PossibleConnection]) -> u64 {
     let mut disjoint_sets = DisjointSets::new();
     for _ in 0..boxes.len() {
         disjoint_sets.make_set();
@@ -88,11 +88,9 @@ fn length_estimate(boxes: &[JunctionBox], connections: &[PossibleConnection]) ->
     boxes[last_index1].x * boxes[last_index2].x
 }
 
-fn solve(raw_contents: &str, amount_pairs: usize) -> (u64, u64) {
-    let trimmed_contents = raw_contents.trim_end();
-
+fn parse_sorted_connections(contents: &str) -> (Vec<JunctionBox>, Vec<PossibleConnection>) {
     let mut boxes: Vec<JunctionBox> = Vec::new();
-    for line in trimmed_contents.lines() {
+    for line in contents.trim_end().lines() {
         let mut it = line.split(',').map(|s| s.parse::<u64>().unwrap());
         let x = it.next().expect("missing x");
         let y = it.next().expect("missing y");
@@ -116,14 +114,21 @@ fn solve(raw_contents: &str, amount_pairs: usize) -> (u64, u64) {
 
     connections.sort_unstable_by(|a, b| a.distance.partial_cmp(&b.distance).unwrap());
 
-    let size_estimate = size_estimate(&boxes, &connections, amount_pairs);
-    let length_estimate = length_estimate(&boxes, &connections);
+    (boxes, connections)
+}
 
-    (size_estimate, length_estimate)
+fn size_estimate(contents: &str, amount_pairs: usize) -> u64 {
+    let (boxes, connections) = parse_sorted_connections(contents);
+    size_estimate_of(&boxes, &connections, amount_pairs)
+}
+
+fn length_estimate(contents: &str) -> u64 {
+    let (boxes, connections) = parse_sorted_connections(contents);
+    length_estimate_of(&boxes, &connections)
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL, 1000));
+    print_results(|| size_estimate(ACTUAL, 1000), || length_estimate(ACTUAL));
 }
 
 #[cfg(test)]
@@ -133,12 +138,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE, 10), (40, 25272));
+    fn example_1() {
+        assert_eq!(size_estimate(EXAMPLE, 10), 40);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL, 1000), (50760, 3206508875));
+    fn actual_1() {
+        assert_eq!(size_estimate(ACTUAL, 1000), 50760);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(length_estimate(EXAMPLE), 25272);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(length_estimate(ACTUAL), 3206508875);
     }
 }

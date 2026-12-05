@@ -1,4 +1,4 @@
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 use divisors_fixed::Divisors;
 
 const ACTUAL: &str = include_str!("../input/actual.txt");
@@ -46,44 +46,47 @@ fn is_twice_repeated_digit_sequence(number_text: &str) -> bool {
     left == right
 }
 
-fn calculate_sum(first_id: &str, last_id: &str) -> (u64, u64) {
-    let start: u64 = first_id.parse().unwrap();
-    let end: u64 = last_id.parse().unwrap();
+fn sum_twice_repeated(contents: &str) -> u64 {
+    let mut total: u64 = 0;
 
-    let mut sum_repeated_twice: u64 = 0;
-    let mut sum_repeated_multiple_times: u64 = 0;
-    for i in start..=end {
-        let number_text = i.to_string();
+    for id_range in contents.trim_end().split(',') {
+        let (first_id, last_id) = id_range.split_once('-').unwrap();
+        let start: u64 = first_id.parse().unwrap();
+        let end: u64 = last_id.parse().unwrap();
 
-        if is_twice_repeated_digit_sequence(&number_text) {
-            sum_repeated_twice += i;
-        }
-
-        if is_multiple_repeated_digit_sequence(&number_text) {
-            sum_repeated_multiple_times += i;
+        for i in start..=end {
+            if is_twice_repeated_digit_sequence(&i.to_string()) {
+                total += i;
+            }
         }
     }
 
-    (sum_repeated_twice, sum_repeated_multiple_times)
+    total
 }
 
-fn solve(contents: &str) -> (u64, u64) {
-    let trimmed_contents = contents.trim_end();
+fn sum_multiple_repeated(contents: &str) -> u64 {
+    let mut total: u64 = 0;
 
-    let mut total_sum_repeated_twice: u64 = 0;
-    let mut total_sum_repeated_multiple_times: u64 = 0;
-    for id_range in trimmed_contents.split(',') {
+    for id_range in contents.trim_end().split(',') {
         let (first_id, last_id) = id_range.split_once('-').unwrap();
-        let (sum_repeated_twice, sum_repeated_multiple_times) = calculate_sum(first_id, last_id);
-        total_sum_repeated_twice += sum_repeated_twice;
-        total_sum_repeated_multiple_times += sum_repeated_multiple_times;
+        let start: u64 = first_id.parse().unwrap();
+        let end: u64 = last_id.parse().unwrap();
+
+        for i in start..=end {
+            if is_multiple_repeated_digit_sequence(&i.to_string()) {
+                total += i;
+            }
+        }
     }
 
-    (total_sum_repeated_twice, total_sum_repeated_multiple_times)
+    total
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL));
+    print_results(
+        || sum_twice_repeated(ACTUAL),
+        || sum_multiple_repeated(ACTUAL),
+    );
 }
 
 #[cfg(test)]
@@ -93,12 +96,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE), (1227775554, 4174379265));
+    fn example_1() {
+        assert_eq!(sum_twice_repeated(EXAMPLE), 1227775554);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL), (5398419778, 15704845910));
+    fn actual_1() {
+        assert_eq!(sum_twice_repeated(ACTUAL), 5398419778);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(sum_multiple_repeated(EXAMPLE), 4174379265);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(sum_multiple_repeated(ACTUAL), 15704845910);
     }
 }

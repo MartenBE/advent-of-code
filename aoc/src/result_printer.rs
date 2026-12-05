@@ -18,13 +18,3 @@ pub fn print_results<AnswerPart1: Display, AnswerPart2: Display>(
     println!();
 }
 
-/// For solvers that compute both parts in one pass.
-pub fn print_combined_results<AnswerPart1: Display, AnswerPart2: Display>(
-    solve: impl FnOnce() -> (AnswerPart1, AnswerPart2),
-) {
-    let ((answer1, answer2), elapsed) = timed(solve);
-    println!("Result actual 1: {answer1}");
-    println!("Result actual 2: {answer2}");
-    println!("Elapsed (both parts): {elapsed:.2?}");
-    println!();
-}

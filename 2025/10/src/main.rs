@@ -1,4 +1,4 @@
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 use good_lp::Expression;
 use good_lp::ProblemVariables;
 use good_lp::Solution;
@@ -136,32 +136,43 @@ fn min_buttons_joltage(buttons: &[Vec<u64>], joltages: &[u64]) -> u64 {
     amount_buttons_pressed
 }
 
-fn solve(raw_contents: &str) -> (u64, u64) {
-    let trimmed_contents = raw_contents.trim_end();
+fn input_line_regex() -> Regex {
+    Regex::new(r"\[(?P<lights>[\.#]+)\] (?P<buttons>.*) \{(?P<joltage>[\d+,]+)\}").unwrap()
+}
 
-    let mut total_amount_min_buttons_lights: u64 = 0;
-    let mut total_amount_min_buttons_joltage: u64 = 0;
-    let input_line_re =
-        Regex::new(r"\[(?P<lights>[\.#]+)\] (?P<buttons>.*) \{(?P<joltage>[\d+,]+)\}").unwrap();
-    for line in trimmed_contents.lines() {
+fn total_min_buttons_lights(contents: &str) -> u64 {
+    let input_line_re = input_line_regex();
+    let mut total: u64 = 0;
+
+    for line in contents.trim_end().lines() {
         let caps = input_line_re.captures(line).unwrap();
         let lights = parse_lights(&caps["lights"]);
         let buttons = parse_buttons(&caps["buttons"]);
-        let joltage = parse_joltage(&caps["joltage"]);
-        // dbg!(&lights, &buttons, &joltage);
-
-        total_amount_min_buttons_lights += min_buttons_lights(lights, &buttons);
-        total_amount_min_buttons_joltage += min_buttons_joltage(&buttons, &joltage);
+        total += min_buttons_lights(lights, &buttons);
     }
 
-    (
-        total_amount_min_buttons_lights,
-        total_amount_min_buttons_joltage,
-    )
+    total
+}
+
+fn total_min_buttons_joltage(contents: &str) -> u64 {
+    let input_line_re = input_line_regex();
+    let mut total: u64 = 0;
+
+    for line in contents.trim_end().lines() {
+        let caps = input_line_re.captures(line).unwrap();
+        let buttons = parse_buttons(&caps["buttons"]);
+        let joltage = parse_joltage(&caps["joltage"]);
+        total += min_buttons_joltage(&buttons, &joltage);
+    }
+
+    total
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL));
+    print_results(
+        || total_min_buttons_lights(ACTUAL),
+        || total_min_buttons_joltage(ACTUAL),
+    );
 }
 
 #[cfg(test)]
@@ -171,12 +182,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE), (7, 33));
+    fn example_1() {
+        assert_eq!(total_min_buttons_lights(EXAMPLE), 7);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL), (550, 20042));
+    fn actual_1() {
+        assert_eq!(total_min_buttons_lights(ACTUAL), 550);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(total_min_buttons_joltage(EXAMPLE), 33);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(total_min_buttons_joltage(ACTUAL), 20042);
     }
 }

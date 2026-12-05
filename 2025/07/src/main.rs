@@ -1,4 +1,4 @@
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 use std::collections::HashMap;
 
 const ACTUAL: &str = include_str!("../input/actual.txt");
@@ -22,7 +22,7 @@ const ACTUAL: &str = include_str!("../input/actual.txt");
 // 14 |^|^|^|^|^|||^|
 // 15 |.|.|.|.|.|||.|
 
-fn count_splits(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
+fn draw_beams(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
     let mut amount_splits = 0;
 
     for r in 1..amount_rows {
@@ -43,7 +43,7 @@ fn count_splits(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: us
     amount_splits
 }
 
-fn count_paths(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
+fn count_paths_in(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
     let mut counts: HashMap<(usize, usize), u64> = HashMap::new();
     for c in 0..amount_columns {
         if map[amount_rows - 1][c] == '|' {
@@ -68,10 +68,8 @@ fn count_paths(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usi
     *counts.get(&(0, amount_columns / 2)).unwrap()
 }
 
-fn solve(raw_contents: &str) -> (u64, u64) {
-    let trimmed_contents = raw_contents.trim_end();
-
-    let lines: Vec<&str> = trimmed_contents.lines().collect();
+fn parse_map(contents: &str) -> (Vec<Vec<char>>, usize, usize) {
+    let lines: Vec<&str> = contents.trim_end().lines().collect();
     let amount_rows = lines.len();
     let amount_columns = lines
         .iter()
@@ -86,14 +84,23 @@ fn solve(raw_contents: &str) -> (u64, u64) {
         }
     }
 
-    let amount_splits = count_splits(&mut map, amount_rows, amount_columns);
-    let amount_paths = count_paths(&mut map, amount_rows, amount_columns);
+    (map, amount_rows, amount_columns)
+}
 
-    (amount_splits, amount_paths)
+fn count_splits(contents: &str) -> u64 {
+    let (mut map, amount_rows, amount_columns) = parse_map(contents);
+    draw_beams(&mut map, amount_rows, amount_columns)
+}
+
+fn count_paths(contents: &str) -> u64 {
+    let (mut map, amount_rows, amount_columns) = parse_map(contents);
+    // The beams must be drawn before the paths can be counted.
+    draw_beams(&mut map, amount_rows, amount_columns);
+    count_paths_in(&mut map, amount_rows, amount_columns)
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL));
+    print_results(|| count_splits(ACTUAL), || count_paths(ACTUAL));
 }
 
 #[cfg(test)]
@@ -103,12 +110,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE), (21, 40));
+    fn example_1() {
+        assert_eq!(count_splits(EXAMPLE), 21);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL), (1550, 9897897326778));
+    fn actual_1() {
+        assert_eq!(count_splits(ACTUAL), 1550);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(count_paths(EXAMPLE), 40);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(count_paths(ACTUAL), 9897897326778);
     }
 }

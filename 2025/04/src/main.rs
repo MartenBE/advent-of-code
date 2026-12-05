@@ -1,9 +1,9 @@
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 // Solution 4.1
-fn compute_accessible_rolls(map: &Vec<Vec<bool>>) -> u32 {
+fn count_accessible_rolls(map: &Vec<Vec<bool>>) -> u32 {
     const NEIGHBOR_OFFSETS: [(isize, isize); 8] = [
         (0, -1),  // Left
         (-1, -1), // Left-up
@@ -48,7 +48,7 @@ fn compute_accessible_rolls(map: &Vec<Vec<bool>>) -> u32 {
 }
 
 // Solution 4.2
-fn remove_accessible_rolls(map: &mut Vec<Vec<bool>>) -> u32 {
+fn count_removable_rolls(map: &mut Vec<Vec<bool>>) -> u32 {
     const NEIGHBOR_OFFSETS: [(isize, isize); 8] = [
         (0, -1),  // Left
         (-1, -1), // Left-up
@@ -98,29 +98,24 @@ fn remove_accessible_rolls(map: &mut Vec<Vec<bool>>) -> u32 {
     amount
 }
 
-fn solve(raw_contents: &str) -> (u32, u32) {
-    let trimmed_contents = raw_contents.trim_end();
+fn parse_map(contents: &str) -> Vec<Vec<bool>> {
+    contents
+        .trim_end()
+        .lines()
+        .map(|line| line.chars().map(|char| char == '@').collect())
+        .collect()
+}
 
-    let mut map = Vec::new();
+fn accessible_rolls(contents: &str) -> u32 {
+    count_accessible_rolls(&parse_map(contents))
+}
 
-    for line in trimmed_contents.lines() {
-        let mut row = Vec::new();
-
-        for char in line.chars() {
-            row.push(char == '@');
-        }
-
-        map.push(row);
-    }
-
-    let accessible_rolls_total = compute_accessible_rolls(&map);
-    let removed_rolls_total = remove_accessible_rolls(&mut map);
-
-    return (accessible_rolls_total, removed_rolls_total);
+fn removable_rolls(contents: &str) -> u32 {
+    count_removable_rolls(&mut parse_map(contents))
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL));
+    print_results(|| accessible_rolls(ACTUAL), || removable_rolls(ACTUAL));
 }
 
 #[cfg(test)]
@@ -130,12 +125,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE), (13, 43));
+    fn example_1() {
+        assert_eq!(accessible_rolls(EXAMPLE), 13);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL), (1543, 9038));
+    fn actual_1() {
+        assert_eq!(accessible_rolls(ACTUAL), 1543);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(removable_rolls(EXAMPLE), 43);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(removable_rolls(ACTUAL), 9038);
     }
 }

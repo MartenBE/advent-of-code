@@ -1,15 +1,38 @@
 mod safe;
-use aoc::result_printer::print_combined_results;
+use aoc::result_printer::print_results;
 
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
-fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
+fn count_exact_zeroes(contents: &str, size: i16, start: i16) -> u16 {
     let mut safe = safe::Safe {
         value: start,
         size: size,
     };
 
     let mut amount_exact_zeroes: u16 = 0;
+
+    for line in contents.lines() {
+        if !line.is_empty() {
+            let direction: char = line[0..1].parse().unwrap();
+            let amount: i16 = line[1..].parse().unwrap();
+
+            safe.rotate(direction, amount);
+
+            if safe.value == 0 {
+                amount_exact_zeroes += 1;
+            }
+        }
+    }
+
+    amount_exact_zeroes
+}
+
+fn count_passed_zeroes(contents: &str, size: i16, start: i16) -> u16 {
+    let mut safe = safe::Safe {
+        value: start,
+        size: size,
+    };
+
     let mut amount_passed_zeroes: u16 = 0;
 
     for line in contents.lines() {
@@ -17,23 +40,18 @@ fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
             let direction: char = line[0..1].parse().unwrap();
             let amount: i16 = line[1..].parse().unwrap();
 
-            let current_amount_passed_zeroes = safe.rotate(direction, amount);
-
-            if safe.value == 0 {
-                amount_exact_zeroes += 1;
-            }
-
-            if current_amount_passed_zeroes > 0 {
-                amount_passed_zeroes += current_amount_passed_zeroes;
-            }
+            amount_passed_zeroes += safe.rotate(direction, amount);
         }
     }
 
-    (amount_exact_zeroes, amount_passed_zeroes)
+    amount_passed_zeroes
 }
 
 fn main() {
-    print_combined_results(|| solve(ACTUAL, 100, 50));
+    print_results(
+        || count_exact_zeroes(ACTUAL, 100, 50),
+        || count_passed_zeroes(ACTUAL, 100, 50),
+    );
 }
 
 #[cfg(test)]
@@ -43,12 +61,22 @@ mod tests {
     const EXAMPLE: &str = include_str!("../input/example.txt");
 
     #[test]
-    fn example() {
-        assert_eq!(solve(EXAMPLE, 100, 50), (3, 6));
+    fn example_1() {
+        assert_eq!(count_exact_zeroes(EXAMPLE, 100, 50), 3);
     }
 
     #[test]
-    fn actual() {
-        assert_eq!(solve(ACTUAL, 100, 50), (1141, 6634));
+    fn actual_1() {
+        assert_eq!(count_exact_zeroes(ACTUAL, 100, 50), 1141);
+    }
+
+    #[test]
+    fn example_2() {
+        assert_eq!(count_passed_zeroes(EXAMPLE, 100, 50), 6);
+    }
+
+    #[test]
+    fn actual_2() {
+        assert_eq!(count_passed_zeroes(ACTUAL, 100, 50), 6634);
     }
 }
