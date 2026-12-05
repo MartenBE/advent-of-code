@@ -31,7 +31,7 @@ fn mine_md5_6_zeros(secret_key: &str) -> u32 {
 }
 
 fn main() {
-    print_results((mine_md5_5_zeros(ACTUAL), mine_md5_6_zeros(ACTUAL)));
+    print_results(mine_md5_5_zeros(ACTUAL), mine_md5_6_zeros(ACTUAL));
 }
 
 #[cfg(test)]

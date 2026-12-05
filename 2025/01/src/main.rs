@@ -33,7 +33,8 @@ fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
 }
 
 fn main() {
-    print_results(solve(ACTUAL, 100, 50))
+    let (part1, part2) = solve(ACTUAL, 100, 50);
+    print_results(part1, part2);
 }
 
 #[cfg(test)]

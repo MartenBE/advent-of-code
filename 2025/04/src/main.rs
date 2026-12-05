@@ -120,7 +120,8 @@ fn solve(raw_contents: &str) -> (u32, u32) {
 }
 
 fn main() {
-    print_results(solve(ACTUAL));
+    let (part1, part2) = solve(ACTUAL);
+    print_results(part1, part2);
 }
 
 #[cfg(test)]

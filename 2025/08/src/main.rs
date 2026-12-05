@@ -123,7 +123,8 @@ fn solve(raw_contents: &str, amount_pairs: usize) -> (u64, u64) {
 }
 
 fn main() {
-    print_results(solve(ACTUAL, 1000));
+    let (part1, part2) = solve(ACTUAL, 1000);
+    print_results(part1, part2);
 }
 
 #[cfg(test)]

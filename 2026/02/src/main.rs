@@ -60,7 +60,7 @@ fn largest_travel_distance(program: &str) -> usize {
 }
 
 fn main() {
-    print_results((travel_distance(ACTUAL), largest_travel_distance(ACTUAL)));
+    print_results(travel_distance(ACTUAL), largest_travel_distance(ACTUAL));
 }
 
 #[cfg(test)]

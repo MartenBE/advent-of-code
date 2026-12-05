@@ -48,7 +48,7 @@ fn total_needed_ribbon(all_dimensions: &str) -> u32 {
 }
 
 fn main() {
-    print_results((total_needed_paper(ACTUAL), total_needed_ribbon(ACTUAL)));
+    print_results(total_needed_paper(ACTUAL), total_needed_ribbon(ACTUAL));
 }
 
 #[cfg(test)]

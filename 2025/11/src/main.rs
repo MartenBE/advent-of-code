@@ -70,10 +70,10 @@ fn read_input(raw_contents: &str) -> HashMap<String, Vec<String>> {
 
 fn main() {
     let actual_cables = read_input(ACTUAL);
-    print_results((
+    print_results(
         count_paths(&actual_cables, "you", "out"),
         count_paths_with_dac_and_fft(&actual_cables, "svr", "dac", "fft", "out"),
-    ));
+    );
 }
 
 #[cfg(test)]

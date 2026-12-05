@@ -36,10 +36,10 @@ fn product_of_least_common_ids(ids: &str) -> u64 {
 }
 
 fn main() {
-    print_results((
+    print_results(
         product_of_most_common_ids(ACTUAL),
         product_of_least_common_ids(ACTUAL),
-    ));
+    );
 }
 
 #[cfg(test)]

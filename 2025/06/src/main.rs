@@ -86,7 +86,7 @@ fn solve2(raw_contents: &str) -> u64 {
 }
 
 fn main() {
-    print_results((solve(ACTUAL), solve2(ACTUAL)));
+    print_results(solve(ACTUAL), solve2(ACTUAL));
 }
 
 #[cfg(test)]
