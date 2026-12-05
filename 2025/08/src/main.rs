@@ -1,4 +1,4 @@
-use aoc::result_printer::print_results;
+use aoc::result_printer::print_combined_results;
 use std::cmp::Reverse;
 
 mod disjoint_sets;
@@ -123,8 +123,7 @@ fn solve(raw_contents: &str, amount_pairs: usize) -> (u64, u64) {
 }
 
 fn main() {
-    let (part1, part2) = solve(ACTUAL, 1000);
-    print_results(part1, part2);
+    print_combined_results(|| solve(ACTUAL, 1000));
 }
 
 #[cfg(test)]

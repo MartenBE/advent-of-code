@@ -65,8 +65,8 @@ fn houses_visited_with_robosanta(directions: &str) -> usize {
 
 fn main() {
     print_results(
-        houses_visited(ACTUAL),
-        houses_visited_with_robosanta(ACTUAL),
+        || houses_visited(ACTUAL),
+        || houses_visited_with_robosanta(ACTUAL),
     );
 }
 

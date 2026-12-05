@@ -55,7 +55,7 @@ fn total_nice2_strings(input: &str) -> usize {
 }
 
 fn main() {
-    print_results(total_nice_strings(ACTUAL), total_nice2_strings(ACTUAL));
+    print_results(|| total_nice_strings(ACTUAL), || total_nice2_strings(ACTUAL));
 }
 
 #[cfg(test)]

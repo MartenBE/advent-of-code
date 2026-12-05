@@ -114,7 +114,7 @@ fn count_rotated_squares(trees: &HashSet<Point>) -> usize {
 
 fn main() {
     let trees = parse_trees(ACTUAL);
-    print_results(count_squares(&trees), count_rotated_squares(&trees));
+    print_results(|| count_squares(&trees), || count_rotated_squares(&trees));
 }
 
 #[cfg(test)]

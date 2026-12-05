@@ -180,6 +180,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "aoc-2026-04"
+version = "0.1.0"
+dependencies = [
+ "aoc",
+]
+
+[[package]]
+name = "aoc-2026-05"
+version = "0.1.0"
+dependencies = [
+ "aoc",
+]
+
+[[package]]
 name = "approx"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

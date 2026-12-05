@@ -1,5 +1,5 @@
 mod safe;
-use aoc::result_printer::print_results;
+use aoc::result_printer::print_combined_results;
 
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
@@ -33,8 +33,7 @@ fn solve(contents: &str, size: i16, start: i16) -> (u16, u16) {
 }
 
 fn main() {
-    let (part1, part2) = solve(ACTUAL, 100, 50);
-    print_results(part1, part2);
+    print_combined_results(|| solve(ACTUAL, 100, 50));
 }
 
 #[cfg(test)]

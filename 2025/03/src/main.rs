@@ -1,4 +1,4 @@
-use aoc::result_printer::print_results;
+use aoc::result_printer::print_combined_results;
 use std::collections::HashMap;
 
 const ACTUAL: &str = include_str!("../input/actual.txt");
@@ -75,8 +75,7 @@ fn solve(raw_contents: &str) -> (u32, u64) {
 }
 
 fn main() {
-    let (part1, part2) = solve(ACTUAL);
-    print_results(part1, part2);
+    print_combined_results(|| solve(ACTUAL));
 }
 
 #[cfg(test)]

@@ -38,7 +38,7 @@ fn determine_floor(directions: &str) -> i32 {
 }
 
 fn main() {
-    print_results(determine_floor(ACTUAL), determine_basement_index(ACTUAL));
+    print_results(|| determine_floor(ACTUAL), || determine_basement_index(ACTUAL));
 }
 
 #[cfg(test)]

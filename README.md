@@ -28,6 +28,18 @@ Solutions in Rust, organised as a single Cargo workspace.
 
 ```
 
+## AI disclaimer
+
+I solve the Advent of Code for learning more about Rust and problem solving, during this proces I use AI as follows:
+
+1. Solve the problem in a way.
+    - I think about the algorithm, not AI.
+    - I only let AI help me with syntax when I get stuck, not logic.
+2. When solved correctly, evaluate with AI.
+    - Is my code clean?
+    - Could I do something better in a more Rust idiomatic way?
+    - Was my solution a good one? Is there a better solution?
+
 ## Run all tests
 
 ```bash
@@ -44,6 +56,14 @@ cargo test -p aoc-2025-11    # run that day's tests
 ```
 
 These work from anywhere in the repo. Inside a day's folder, a plain `cargo run` / `cargo test` is enough.
+
+`cargo run` also prints how long each answer took. For meaningful timings, use an optimised build:
+
+```bash
+cargo run --release
+```
+
+Debug builds are unoptimised and can be many times slower.
 
 ## Conventions
 
