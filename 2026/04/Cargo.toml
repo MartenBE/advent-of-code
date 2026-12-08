@@ -1,7 +1,9 @@
 [package]
-name = "aoc-2024-01"
+name = "aoc-2026-04"
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
 aoc.workspace = true
+itertools.workspace = true
+regex.workspace = true
