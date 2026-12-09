@@ -3,7 +3,7 @@ use aoc::result_printer::print_results;
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
 
 fn shortest_instruction_length(barcode: &str) -> usize {
-    for period in 1..=barcode.len() {
+    for period in 1..barcode.len() {
         let mut is_period_valid = true;
 
         let mut i = 0;
@@ -33,7 +33,7 @@ fn shortest_instruction_length(barcode: &str) -> usize {
         }
     }
 
-    0
+    barcode.len()
 }
 
 fn sum_shortest_instruction_length(barcodes: &str) -> usize {
