@@ -1,28 +1,23 @@
 use aoc::result_printer::print_results;
-use std::collections::HashMap;
 use std::collections::HashSet;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq, PartialOrd, Ord)]
 struct Point {
-    row: usize,
-    column: usize,
+    row: i64,
+    column: i64,
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-struct Segment {
-    point1: Point,
-    point2: Point,
+#[derive(Debug, Eq, Hash, PartialEq)]
+struct Corners {
+    corners: [Point; 4], // Always sorted.
 }
 
-impl Segment {
-    fn new(a: Point, b: Point) -> Self {
-        // Trick to make sure a->b and b->a are always the same line.
-        Self {
-            point1: a.min(b),
-            point2: a.max(b),
-        }
+impl Corners {
+    fn new(mut corners: [Point; 4]) -> Self {
+        corners.sort();
+        Self { corners }
     }
 }
 
@@ -32,7 +27,10 @@ fn parse_trees(input: &str) -> HashSet<Point> {
     for (row, line) in input.lines().enumerate() {
         for (column, cell) in line.chars().enumerate() {
             if cell == '#' {
-                trees.insert(Point { row, column });
+                trees.insert(Point {
+                    row: row as i64,
+                    column: column as i64,
+                });
             }
         }
     }
@@ -66,50 +64,61 @@ fn count_squares(trees: &HashSet<Point>) -> usize {
     count
 }
 
-// No need to take the square root, we don't need it to determine equality.
-fn squared_length(line: &Segment) -> usize {
-    let delta_rows = line.point2.row.abs_diff(line.point1.row);
-    let delta_columns = line.point2.column.abs_diff(line.point1.column);
-    delta_rows.pow(2) + delta_columns.pow(2)
+fn other_square_points(point1: &Point, point2: &Point) -> (Corners, Corners) {
+    let delta_rows: i64 = point2.row - point1.row;
+    let delta_columns: i64 = point2.column - point1.column;
+
+    let corners_a = Corners::new([
+        *point1,
+        *point2,
+        Point {
+            row: point2.row + delta_columns,
+            column: point2.column - delta_rows,
+        },
+        Point {
+            row: point1.row + delta_columns,
+            column: point1.column - delta_rows,
+        },
+    ]);
+
+    let corners_b = Corners::new([
+        *point1,
+        *point2,
+        Point {
+            row: point2.row - delta_columns,
+            column: point2.column + delta_rows,
+        },
+        Point {
+            row: point1.row - delta_columns,
+            column: point1.column + delta_rows,
+        },
+    ]);
+
+    (corners_a, corners_b)
 }
 
 fn count_rotated_squares(trees: &HashSet<Point>) -> usize {
-    let mut diagonals_by_length: HashMap<usize, HashSet<Segment>> = HashMap::new();
+    let mut squares: HashSet<Corners> = HashSet::new();
 
     for point1 in trees.iter() {
         for point2 in trees.iter() {
             if point1 != point2 {
-                let diagonal = Segment::new(*point1, *point2);
-                let length = squared_length(&diagonal);
-                diagonals_by_length
-                    .entry(length)
-                    .or_default()
-                    .insert(diagonal);
-            }
-        }
-    }
+                let (corners_a, corners_b) = other_square_points(point1, point2);
 
-    let mut count: usize = 0;
+                // Check all corners instead of corners_a.corners[2] and corners_a.corners[2],
+                // because Corners::new() sorts the points, so 2 or 3 could be any of the 4 points.
+                if corners_a.corners.iter().all(|p| trees.contains(p)) {
+                    squares.insert(corners_a);
+                }
 
-    for diagonals in diagonals_by_length.values_mut() {
-        while let Some(&diagonal) = diagonals.iter().next() {
-            diagonals.remove(&diagonal);
-
-            for other in diagonals.iter() {
-                let side1 = Segment::new(diagonal.point1, other.point1);
-                let side2 = Segment::new(other.point1, diagonal.point2);
-                let side3 = Segment::new(diagonal.point2, other.point2);
-                let side4 = Segment::new(other.point2, diagonal.point1);
-
-                let side_length = [&side1, &side2, &side3, &side4].map(squared_length);
-                if side_length.iter().all(|&dlength| dlength == side_length[0]) {
-                    count += 1;
+                if corners_b.corners.iter().all(|p| trees.contains(p)) {
+                    squares.insert(corners_b);
                 }
             }
         }
     }
 
-    count
+    squares.len()
 }
 
 fn main() {
