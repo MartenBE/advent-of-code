@@ -1,53 +1,39 @@
 use aoc::result_printer::print_results;
-use itertools::Itertools;
-use std::collections::HashSet;
 
 const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
 
-fn unique_characters(barcode: &str) -> HashSet<char> {
-    let mut set: HashSet<char> = HashSet::new();
-
-    for c in barcode.chars() {
-        if c != '?' {
-            set.insert(c);
-        }
-    }
-
-    set
-}
-
-fn is_instruction_correct(instruction: &str, barcode: &str) -> bool {
-    assert!(instruction.len() <= barcode.len());
-
-    instruction
-        .chars()
-        .cycle()
-        .zip(barcode.chars())
-        .all(|(i, b)| b == '?' || i == b)
-}
-
 fn shortest_instruction_length(barcode: &str) -> usize {
-    if barcode.chars().all(|c| c == '?') {
-        return 1;
-    }
+    for period in 1..=barcode.len() {
+        let mut is_period_valid = true;
 
-    let unique_chars = unique_characters(barcode);
+        let mut i = 0;
+        while is_period_valid && i < barcode.len() {
+            let mut expected_char = barcode.chars().nth(i).unwrap();
 
-    for instruction_length in 1..=barcode.len() {
-        println!("{}", instruction_length);
+            let mut j = i + period;
+            while is_period_valid && j < barcode.len() {
+                let char_to_check = barcode.chars().nth(j).unwrap();
 
-        let possible_instructions = std::iter::repeat_n(unique_chars.iter(), instruction_length)
-            .multi_cartesian_product()
-            .map(|c| c.into_iter().collect::<String>());
+                if expected_char == '?' && char_to_check != '?' {
+                    expected_char = char_to_check;
+                }
 
-        for possible_instruction in possible_instructions {
-            if is_instruction_correct(&possible_instruction, barcode) {
-                return instruction_length;
+                if char_to_check != expected_char && char_to_check != '?' {
+                    is_period_valid = false;
+                }
+
+                j += period;
             }
+
+            i += 1;
+        }
+
+        if is_period_valid {
+            return period;
         }
     }
 
-    panic!("No shortest instruction found.")
+    0
 }
 
 fn sum_shortest_instruction_length(barcodes: &str) -> usize {
@@ -58,7 +44,17 @@ fn sum_shortest_instruction_length(barcodes: &str) -> usize {
 }
 
 fn main() {
-    print_results(|| sum_shortest_instruction_length(ACTUAL), || 0);
+    print_results(
+        || sum_shortest_instruction_length(ACTUAL),
+        || {
+            shortest_instruction_length(
+                &ACTUAL
+                    .chars()
+                    .filter(|c| !c.is_whitespace())
+                    .collect::<String>(),
+            )
+        },
+    );
 }
 
 #[cfg(test)]
@@ -73,6 +69,7 @@ mod tests {
         assert_eq!(shortest_instruction_length("??bg?v??"), 4);
         assert_eq!(shortest_instruction_length("??b?????"), 1);
         assert_eq!(shortest_instruction_length("???"), 1);
+        assert_eq!(shortest_instruction_length("rgb"), 3);
     }
 
     #[test]
@@ -86,10 +83,13 @@ mod tests {
             shortest_instruction_length(
                 "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
             ),
-            1
+            16
         );
     }
 
     #[test]
-    fn actual_2() {}
+    fn actual_2() {
+        let cleaned_input: String = ACTUAL.chars().filter(|c| !c.is_whitespace()).collect();
+        assert_eq!(shortest_instruction_length(&cleaned_input), 1759);
+    }
 }
