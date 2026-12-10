@@ -177,6 +177,13 @@ name = "aoc-2026-04"
 version = "0.1.0"
 dependencies = [
  "aoc",
+]
+
+[[package]]
+name = "aoc-2026-05"
+version = "0.1.0"
+dependencies = [
+ "aoc",
  "itertools 0.15.0",
  "regex",
 ]

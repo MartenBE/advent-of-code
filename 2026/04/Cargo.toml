@@ -5,5 +5,3 @@ edition.workspace = true
 
 [dependencies]
 aoc.workspace = true
-itertools.workspace = true
-regex.workspace = true

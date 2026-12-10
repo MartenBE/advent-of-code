@@ -83,27 +83,21 @@ fn sum_at_most_three_buttons(button_sequence: &str) -> u64 {
 fn sum_buttons_max_four_digits(button_sequence: &str) -> u64 {
     let buttons: Vec<&str> = button_sequence.split_ascii_whitespace().collect();
     let mut possible_numbers: HashSet<u64> = HashSet::new();
+    let mut cache: HashSet<(u64, &str)> = HashSet::new();
+    let mut values_to_visit: Vec<u64> = vec![0];
 
-    for amount_button_presses in 1..=buttons.len() {
-        let permutations_with_repetition =
-            repeat_n(&buttons, amount_button_presses).multi_cartesian_product();
+    while let Some(current_value) = values_to_visit.pop() {
+        for button in &buttons {
+            if !cache.contains(&(current_value, button)) {
+                cache.insert((current_value, button));
 
-        for p in permutations_with_repetition {
-            // println!("{:?}", p);
-
-            let mut value = 0;
-
-            for b in p {
-                let new_value = parse_button(b, value);
-
+                let new_value = parse_button(button, current_value);
                 if new_value < 10_000 {
-                    value = new_value;
+                    values_to_visit.push(new_value);
                 }
+
+                possible_numbers.insert(current_value);
             }
-
-            possible_numbers.insert(value);
-
-            // println!("{}", value);
         }
     }
 
@@ -138,12 +132,12 @@ mod tests {
     fn example_2() {
         assert_eq!(
             sum_buttons_max_four_digits("[9] [*9] [/2] [1->9] [oct] [bksp]"),
-            35332674
+            35332647
         );
     }
 
-    // #[test]
-    // fn actual_2() {
-    // assert_eq!(sum_buttons_max_four_digits(ACTUAL), 0);
-    // }
+    #[test]
+    fn actual_2() {
+        assert_eq!(sum_buttons_max_four_digits(ACTUAL), 43083850);
+    }
 }
