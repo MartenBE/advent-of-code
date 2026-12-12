@@ -30,7 +30,6 @@ fn solve(raw_contents: &str) -> u64 {
         let y_dimension: u64 = y_dimension_str.trim().parse().unwrap();
 
         let amounts: Vec<u64> = amounts_str
-            .trim()
             .split_whitespace()
             .map(|s| s.parse().unwrap())
             .collect();

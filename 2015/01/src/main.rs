@@ -4,9 +4,8 @@ const ACTUAL: &str = include_str!("../input/actual.txt").trim_ascii_end();
 
 fn determine_basement_index(directions: &str) -> i32 {
     let mut floor: i32 = 0;
-    let mut first_basement_index = 0;
 
-    for c in directions.chars() {
+    for (i, c) in directions.chars().enumerate() {
         match c {
             '(' => floor += 1,
             ')' => floor -= 1,
@@ -14,10 +13,8 @@ fn determine_basement_index(directions: &str) -> i32 {
         }
 
         if floor == -1 {
-            return first_basement_index + 1;
+            return (i + 1) as i32;
         }
-
-        first_basement_index += 1;
     }
 
     panic!("The basement has never been entered.");

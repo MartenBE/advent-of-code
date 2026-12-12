@@ -58,7 +58,6 @@ fn read_input(raw_contents: &str) -> HashMap<String, Vec<String>> {
     for line in trimmed_contents.lines() {
         let (node, neighbors_str) = line.split_once(":").unwrap();
         let neighbors: Vec<String> = neighbors_str
-            .trim()
             .split_whitespace()
             .map(str::to_string)
             .collect();

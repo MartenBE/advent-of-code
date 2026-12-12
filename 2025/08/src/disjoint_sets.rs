@@ -58,11 +58,11 @@ impl DisjointSets {
         for index in 0..self.parents.len() {
             let root_index = self.find_set(index);
 
-            if !sets_map.contains_key(&root_index) {
+            sets_map.entry(root_index).or_insert_with(|| {
                 let mut set = HashSet::new();
                 set.insert(root_index);
-                sets_map.insert(root_index, set);
-            }
+                set
+            });
 
             sets_map.get_mut(&root_index).unwrap().insert(index);
         }

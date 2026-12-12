@@ -25,16 +25,16 @@ const ACTUAL: &str = include_str!("../input/actual.txt");
 fn draw_beams(map: &mut [Vec<char>], amount_rows: usize, amount_columns: usize) -> u64 {
     let mut amount_splits = 0;
 
-    for r in 1..amount_rows {
-        for c in 0..amount_columns {
-            let above = map[r - 1][c];
-            let current = map[r][c];
+    for row_index in 1..amount_rows {
+        for column_index in 0..amount_columns {
+            let above = map[row_index - 1][column_index];
+            let current = map[row_index][column_index];
 
             if above == 'S' || (current == '.' && above == '|') {
-                map[r][c] = '|';
+                map[row_index][column_index] = '|';
             } else if current == '^' && above == '|' {
-                map[r][c - 1] = '|';
-                map[r][c + 1] = '|';
+                map[row_index][column_index - 1] = '|';
+                map[row_index][column_index + 1] = '|';
                 amount_splits += 1;
             }
         }
@@ -45,21 +45,25 @@ fn draw_beams(map: &mut [Vec<char>], amount_rows: usize, amount_columns: usize) 
 
 fn count_paths_in(map: &mut [Vec<char>], amount_rows: usize, amount_columns: usize) -> u64 {
     let mut counts: HashMap<(usize, usize), u64> = HashMap::new();
-    for c in 0..amount_columns {
-        if map[amount_rows - 1][c] == '|' {
-            counts.insert((amount_rows - 1, c), 1);
+    let last_row_index = amount_rows - 1;
+    for (column_index, &column) in map[last_row_index].iter().enumerate() {
+        if column == '|' {
+            counts.insert((last_row_index, column_index), 1);
         }
     }
 
-    for r in (0..amount_rows - 1).rev() {
-        for c in 0..amount_columns {
-            if map[r + 1][c] == '|' {
-                counts.insert((r, c), *(counts.get(&(r + 1, c)).unwrap()));
-            } else if map[r + 1][c] == '^' {
+    for row_index in (0..last_row_index).rev() {
+        for (column_index, &column) in map[row_index + 1].iter().enumerate() {
+            if column == '|' {
                 counts.insert(
-                    (r, c),
-                    *(counts.get(&(r + 1, c - 1)).unwrap())
-                        + *(counts.get(&(r + 1, c + 1)).unwrap()),
+                    (row_index, column_index),
+                    *(counts.get(&(row_index + 1, column_index)).unwrap()),
+                );
+            } else if column == '^' {
+                counts.insert(
+                    (row_index, column_index),
+                    *(counts.get(&(row_index + 1, column_index - 1)).unwrap())
+                        + *(counts.get(&(row_index + 1, column_index + 1)).unwrap()),
                 );
             }
         }
