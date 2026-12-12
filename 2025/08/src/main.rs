@@ -53,8 +53,7 @@ fn size_estimate_of(
         disjoint_sets.make_set();
     }
 
-    for i in 0..amount_pairs {
-        let conn = &connections[i];
+    for conn in connections.iter().take(amount_pairs) {
         disjoint_sets.make_union(conn.index1, conn.index2);
     }
 
@@ -62,8 +61,8 @@ fn size_estimate_of(
     sets.sort_by_key(|s| Reverse(s.len()));
 
     let mut estimate: u64 = 1;
-    for i in 0..3 {
-        estimate *= sets[i].len() as u64;
+    for set in sets.iter().take(3) {
+        estimate *= set.len() as u64;
     }
 
     estimate

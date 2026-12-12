@@ -30,7 +30,7 @@ fn dfs_visit(
 
 fn count_paths(cables: &HashMap<String, Vec<String>>, start_node: &str, target_node: &str) -> u64 {
     let mut cache: HashMap<String, u64> = HashMap::new();
-    dfs_visit(&cables, &mut cache, start_node, target_node)
+    dfs_visit(cables, &mut cache, start_node, target_node)
 }
 
 fn count_paths_with_dac_and_fft(

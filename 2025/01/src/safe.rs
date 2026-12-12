@@ -6,7 +6,7 @@ pub struct Safe {
 impl Safe {
     pub fn rotate(&mut self, direction: char, amount: i16) -> u16 {
         // Handle multiple full rotations in a single turn (e.g. R1000).
-        let mut amount_passed_zeroes: u16 = (amount / self.size).abs() as u16;
+        let mut amount_passed_zeroes: u16 = (amount / self.size).unsigned_abs();
         let smallest_amount = amount.rem_euclid(self.size);
 
         let new_number: i16 = match direction {

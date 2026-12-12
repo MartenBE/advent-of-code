@@ -7,9 +7,8 @@ fn mine_md5_5_zeros(secret_key: &str) -> u32 {
         let value = format!("{secret_key}{i}");
         let digest = md5::compute(value);
 
-        match digest.0 {
-            [0, 0, 0..=0x0F, ..] => return i,
-            _ => (),
+        if let [0, 0, 0..=0x0F, ..] = digest.0 {
+            return i;
         }
     }
 
@@ -21,9 +20,8 @@ fn mine_md5_6_zeros(secret_key: &str) -> u32 {
         let value = format!("{secret_key}{i}");
         let digest = md5::compute(value);
 
-        match digest.0 {
-            [0, 0, 0, ..] => return i,
-            _ => (),
+        if let [0, 0, 0, ..] = digest.0 {
+            return i;
         }
     }
 

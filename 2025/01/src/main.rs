@@ -4,10 +4,7 @@ use aoc::result_printer::print_results;
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 fn count_exact_zeroes(contents: &str, size: i16, start: i16) -> u16 {
-    let mut safe = safe::Safe {
-        value: start,
-        size: size,
-    };
+    let mut safe = safe::Safe { value: start, size };
 
     let mut amount_exact_zeroes: u16 = 0;
 
@@ -28,10 +25,7 @@ fn count_exact_zeroes(contents: &str, size: i16, start: i16) -> u16 {
 }
 
 fn count_passed_zeroes(contents: &str, size: i16, start: i16) -> u16 {
-    let mut safe = safe::Safe {
-        value: start,
-        size: size,
-    };
+    let mut safe = safe::Safe { value: start, size };
 
     let mut amount_passed_zeroes: u16 = 0;
 

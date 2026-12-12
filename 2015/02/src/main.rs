@@ -18,10 +18,7 @@ fn needed_paper(dimensions: &str) -> u32 {
 }
 
 fn total_needed_paper(all_dimensions: &str) -> u32 {
-    all_dimensions
-        .lines()
-        .map(|dimensions| needed_paper(dimensions))
-        .sum()
+    all_dimensions.lines().map(needed_paper).sum()
 }
 
 fn needed_ribbon(dimensions: &str) -> u32 {
@@ -41,14 +38,14 @@ fn needed_ribbon(dimensions: &str) -> u32 {
 }
 
 fn total_needed_ribbon(all_dimensions: &str) -> u32 {
-    all_dimensions
-        .lines()
-        .map(|dimensions| needed_ribbon(dimensions))
-        .sum()
+    all_dimensions.lines().map(needed_ribbon).sum()
 }
 
 fn main() {
-    print_results(|| total_needed_paper(ACTUAL), || total_needed_ribbon(ACTUAL));
+    print_results(
+        || total_needed_paper(ACTUAL),
+        || total_needed_ribbon(ACTUAL),
+    );
 }
 
 #[cfg(test)]

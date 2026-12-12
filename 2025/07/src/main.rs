@@ -22,7 +22,7 @@ const ACTUAL: &str = include_str!("../input/actual.txt");
 // 14 |^|^|^|^|^|||^|
 // 15 |.|.|.|.|.|||.|
 
-fn draw_beams(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
+fn draw_beams(map: &mut [Vec<char>], amount_rows: usize, amount_columns: usize) -> u64 {
     let mut amount_splits = 0;
 
     for r in 1..amount_rows {
@@ -43,7 +43,7 @@ fn draw_beams(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usiz
     amount_splits
 }
 
-fn count_paths_in(map: &mut Vec<Vec<char>>, amount_rows: usize, amount_columns: usize) -> u64 {
+fn count_paths_in(map: &mut [Vec<char>], amount_rows: usize, amount_columns: usize) -> u64 {
     let mut counts: HashMap<(usize, usize), u64> = HashMap::new();
     for c in 0..amount_columns {
         if map[amount_rows - 1][c] == '|' {

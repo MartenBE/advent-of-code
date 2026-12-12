@@ -37,10 +37,7 @@ fn shortest_instruction_length(barcode: &str) -> usize {
 }
 
 fn sum_shortest_instruction_length(barcodes: &str) -> usize {
-    barcodes
-        .lines()
-        .map(|barcode| shortest_instruction_length(barcode))
-        .sum()
+    barcodes.lines().map(shortest_instruction_length).sum()
 }
 
 fn main() {

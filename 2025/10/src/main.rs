@@ -123,7 +123,7 @@ fn min_buttons_joltage(buttons: &[Vec<u64>], joltages: &[u64]) -> u64 {
         let mut lhs: Expression = Expression::from(0);
         for (button_index, button) in buttons.iter().enumerate() {
             if button.contains(&joltage_index) {
-                lhs = lhs + x[button_index];
+                lhs += x[button_index];
             }
         }
 
@@ -131,9 +131,7 @@ fn min_buttons_joltage(buttons: &[Vec<u64>], joltages: &[u64]) -> u64 {
     }
 
     let solution = model.solve().unwrap();
-    let amount_buttons_pressed = x.iter().map(|&v| solution.value(v).round() as u64).sum();
-
-    amount_buttons_pressed
+    x.iter().map(|&v| solution.value(v).round() as u64).sum()
 }
 
 fn input_line_regex() -> Regex {

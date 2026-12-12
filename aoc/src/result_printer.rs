@@ -17,4 +17,3 @@ pub fn print_results<AnswerPart1: Display, AnswerPart2: Display>(
     println!("Result actual 2: {answer2} ({elapsed2:.2?})");
     println!();
 }
-

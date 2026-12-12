@@ -3,7 +3,7 @@ use aoc::result_printer::print_results;
 const ACTUAL: &str = include_str!("../input/actual.txt");
 
 // Solution 4.1
-fn count_accessible_rolls(map: &Vec<Vec<bool>>) -> u32 {
+fn count_accessible_rolls(map: &[Vec<bool>]) -> u32 {
     const NEIGHBOR_OFFSETS: [(isize, isize); 8] = [
         (0, -1),  // Left
         (-1, -1), // Left-up
@@ -48,7 +48,7 @@ fn count_accessible_rolls(map: &Vec<Vec<bool>>) -> u32 {
 }
 
 // Solution 4.2
-fn count_removable_rolls(map: &mut Vec<Vec<bool>>) -> u32 {
+fn count_removable_rolls(map: &mut [Vec<bool>]) -> u32 {
     const NEIGHBOR_OFFSETS: [(isize, isize); 8] = [
         (0, -1),  // Left
         (-1, -1), // Left-up

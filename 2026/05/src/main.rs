@@ -41,21 +41,21 @@ fn parse_button(button: &str, current_value: u64) -> u64 {
     let append_re = regex!(r"^\[(\d+)\]$");
 
     if let Some(captures) = append_re.captures(button) {
-        return append(current_value, captures[1].parse().unwrap());
+        append(current_value, captures[1].parse().unwrap())
     } else if let Some(captures) = multiply_re.captures(button) {
-        return multiply(current_value, captures[1].parse().unwrap());
+        multiply(current_value, captures[1].parse().unwrap())
     } else if let Some(captures) = divide_re.captures(button) {
-        return divide(current_value, captures[1].parse().unwrap());
+        divide(current_value, captures[1].parse().unwrap())
     } else if let Some(captures) = replace_re.captures(button) {
-        return replace(
+        replace(
             current_value,
             captures[1].parse().unwrap(),
             captures[2].parse().unwrap(),
-        );
+        )
     } else if button == "[oct]" {
-        return oct(current_value);
+        oct(current_value)
     } else if button == "[bksp]" {
-        return backspace(current_value);
+        backspace(current_value)
     } else {
         panic!("Unknown button {}", button);
     }

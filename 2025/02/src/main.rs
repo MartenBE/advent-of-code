@@ -38,7 +38,7 @@ fn is_multiple_repeated_digit_sequence(number_text: &str) -> bool {
 fn is_twice_repeated_digit_sequence(number_text: &str) -> bool {
     let len: usize = number_text.len();
 
-    if len % 2 != 0 {
+    if !len.is_multiple_of(2) {
         return false;
     }
 
