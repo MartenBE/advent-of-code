@@ -15,6 +15,7 @@ aoc = { path = "aoc" }
 good_lp = { version = "1.15.3", default-features = false, features = ["microlp"] }
 itertools = "0.15.0"
 md5 = "0.8.1"
+petgraph = "0.8.3"
 pretty_assertions = "1.4.1"
 regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }

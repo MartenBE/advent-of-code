@@ -130,6 +130,7 @@ fn main() {
 mod tests {
     use super::*;
 
+    #[allow(clippy::useless_concat)]
     #[test]
     fn example_1() {
         assert_eq!(
@@ -249,6 +250,7 @@ mod tests {
         assert_eq!(count_squares(&parse_trees(ACTUAL)), 273);
     }
 
+    #[allow(clippy::useless_concat)]
     #[test]
     fn example_2() {
         assert_eq!(
